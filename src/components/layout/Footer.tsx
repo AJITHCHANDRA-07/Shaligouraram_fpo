@@ -1,0 +1,65 @@
+import { Link } from 'react-router-dom';
+import { MapPin, Phone, Sprout } from 'lucide-react';
+import { useLanguage } from '../../lib/i18n';
+
+export function Footer() {
+  const { lang, t } = useLanguage();
+
+  return (
+    <footer className="mt-16 border-t border-stone-200 bg-fpo-green-dark text-stone-100">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-fpo-harvest text-stone-950">
+              <Sprout className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <span className="text-lg font-extrabold">{t.fpoName}</span>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-emerald-100">
+            {lang === 'te'
+              ? 'శాలిగౌరారం మండల రైతుల ఆర్థిక అభ్యున్నతి మరియు సహకార వ్యవసాయ సేవల కోసం పనిచేస్తున్న రైతు ఉత్పత్తిదారుల సంస్థ.'
+              : 'Farmer Producer Organisation serving farmer members across Shaligouraram Mandal, Nalgonda District, Telangana.'}
+          </p>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-fpo-harvest">
+            {lang === 'te' ? 'ముఖ్య లింకులు' : 'Quick Links'}
+          </h3>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li><Link to="/services" className="hover:underline">{t.nav.services}</Link></li>
+            <li><Link to="/products" className="hover:underline">{t.nav.products}</Link></li>
+            <li><Link to="/enquiry" className="hover:underline">{t.nav.enquiry}</Link></li>
+            <li><Link to="/login" className="hover:underline">{t.nav.login}</Link></li>
+            <li><Link to="/dealer/login" className="hover:underline">{lang === 'te' ? 'డీలర్ లాగిన్' : 'Dealer Login'}</Link></li>
+            <li><Link to="/admin/login" className="hover:underline">{lang === 'te' ? 'స్టాఫ్ అడ్మిన్ లాగిన్' : 'Staff Admin Login'}</Link></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-fpo-harvest">
+            {t.nav.contact}
+          </h3>
+          <ul className="mt-3 space-y-2 text-sm text-emerald-100">
+            <li className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-fpo-harvest" aria-hidden="true" />
+              <span>
+                {lang === 'te'
+                  ? '[PLACEHOLDER] శాలిగౌరారం మండలం, నల్లగొండ జిల్లా, తెలంగాణ'
+                  : '[PLACEHOLDER] Shaligouraram Mandal, Nalgonda District, Telangana'}
+              </span>
+            </li>
+            <li className="flex items-center gap-2">
+              <Phone className="h-4 w-4 shrink-0 text-fpo-harvest" aria-hidden="true" />
+              <span>[PLACEHOLDER] +91 98765 43210</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-emerald-800/80 px-4 py-4 text-center text-xs text-emerald-200">
+        © {new Date().getFullYear()} {t.fpoName}. {lang === 'te' ? 'రైతుల సహకారంతో నిర్మించబడింది.' : 'Built for Farmer Members.'}
+      </div>
+    </footer>
+  );
+}

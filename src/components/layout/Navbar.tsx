@@ -1,0 +1,203 @@
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  Languages,
+  LogIn,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  Sprout,
+  Truck,
+  User,
+  X,
+} from 'lucide-react';
+import { useLanguage } from '../../lib/i18n';
+import { useAuth } from '../../hooks/useAuth';
+
+export function Navbar() {
+  const { lang, toggleLang, t } = useLanguage();
+  const { user, isAdmin, isDealer, signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const publicLinks = [
+    { to: '/', label: t.nav.home },
+    { to: '/about', label: t.nav.about },
+    { to: '/services', label: t.nav.services },
+    { to: '/products', label: t.nav.products },
+    { to: '/stories', label: t.nav.stories },
+    { to: '/enquiry', label: t.nav.enquiry },
+    { to: '/contact', label: t.nav.contact },
+  ];
+
+  const handleLogout = async () => {
+    await signOut();
+    setOpen(false);
+    navigate('/');
+  };
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-fpo-green to-fpo-green-dark text-white shadow-sm">
+            <Sprout className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <div>
+            <span className="block text-base font-extrabold leading-tight text-fpo-green-dark sm:text-lg">
+              {t.fpoName}
+            </span>
+            <span className="block text-[11px] font-semibold text-fpo-soil">
+              {lang === 'te' ? 'శాలిగౌరారం, తెలంగాణ' : 'Shaligouraram, Telangana'}
+            </span>
+          </div>
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+          {publicLinks.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                `rounded-xl px-3 py-2 text-sm font-bold transition-colors ${
+                  isActive
+                    ? 'bg-fpo-green-light text-fpo-green-dark'
+                    : 'text-stone-700 hover:bg-stone-100'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={lang === 'te' ? 'Switch to English' : 'తెలుగులోకి మార్చండి'}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-stone-300 bg-fpo-cream px-3 py-2 text-sm font-bold text-stone-900 hover:bg-stone-200"
+          >
+            <Languages className="h-4 w-4 text-fpo-green" aria-hidden="true" />
+            <span>{lang === 'te' ? 'EN' : 'తెలుగు'}</span>
+          </button>
+
+          <div className="hidden items-center gap-2 sm:flex">
+            {user ? (
+              <>
+                <Link
+                  to="/farmer/dashboard"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-fpo-green px-4 py-2 text-sm font-bold text-white hover:bg-fpo-green-dark"
+                >
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  {t.nav.dashboard}
+                </Link>
+                {isDealer && (
+                  <Link
+                    to="/dealer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-fpo-soil px-3.5 py-2 text-sm font-bold text-white hover:bg-stone-800"
+                  >
+                    <Truck className="h-4 w-4" aria-hidden="true" />
+                    {lang === 'te' ? 'డీలర్' : 'Dealer'}
+                  </Link>
+                )}
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-fpo-harvest px-3.5 py-2 text-sm font-bold text-stone-950 hover:bg-amber-400"
+                  >
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    {t.nav.admin}
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  aria-label={t.nav.logout}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-stone-700 hover:bg-stone-100"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-fpo-green px-4 py-2 text-sm font-bold text-white hover:bg-fpo-green-dark"
+              >
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                {t.nav.login}
+              </Link>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-label="Toggle menu"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-800 lg:hidden"
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {open && (
+        <div className="border-t border-stone-200 bg-white px-4 py-4 lg:hidden">
+          <nav className="grid gap-1.5" aria-label="Mobile navigation">
+            {publicLinks.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  `flex min-h-12 items-center rounded-xl px-4 text-base font-bold ${
+                    isActive ? 'bg-fpo-green-light text-fpo-green-dark' : 'text-stone-800 hover:bg-stone-100'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="mt-4 grid gap-2 border-t border-stone-200 pt-4">
+            {user ? (
+              <>
+                <Link to="/farmer/dashboard" onClick={() => setOpen(false)} className="btn-primary w-full">
+                  <User className="h-5 w-5" aria-hidden="true" />
+                  {t.nav.dashboard}
+                </Link>
+                {isDealer && (
+                  <Link to="/dealer" onClick={() => setOpen(false)} className="btn-secondary w-full">
+                    <Truck className="h-5 w-5" aria-hidden="true" />
+                    {lang === 'te' ? 'డీలర్ పోర్టల్' : 'Dealer Portal'}
+                  </Link>
+                )}
+                {isAdmin && (
+                  <Link to="/admin" onClick={() => setOpen(false)} className="btn-harvest w-full">
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                    {t.nav.admin}
+                  </Link>
+                )}
+                <button type="button" onClick={handleLogout} className="btn-secondary w-full">
+                  <LogOut className="h-5 w-5" aria-hidden="true" />
+                  {t.nav.logout}
+                </button>
+              </>
+            ) : (
+              <Link to="/login" onClick={() => setOpen(false)} className="btn-primary w-full">
+                <LogIn className="h-5 w-5" aria-hidden="true" />
+                {t.nav.login}
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -1,0 +1,197 @@
+import type { FarmerStory, Notice, ProductCrop, Service } from '../types/database';
+
+export const PLACEHOLDER_SERVICES: Service[] = [
+  {
+    id: '11111111-1111-1111-1111-111111111101',
+    dealer_id: 'dddddddd-dddd-dddd-dddd-ddddddddddd1',
+    slug: 'tractor-machinery-hire',
+    category: 'machinery',
+    name_en: 'Tractor & Machinery Hire',
+    name_te: 'ట్రాక్టర్ మరియు యంత్రాల అద్దె',
+    description_en:
+      'Custom hiring of tractors, rotavators, and harvesters via verified FPO machinery dealers.',
+    description_te:
+      'ధృవీకరించిన FPO డీలర్ల ద్వారా ట్రాక్టర్, రొటావేటర్ మరియు హార్వెస్టర్ అద్దె సేవలు.',
+    price_inr: 700,
+    unit_en: 'per hour',
+    unit_te: 'గంటకు',
+    required_docs_en: ['FPO Member ID / Aadhaar', 'Land Passbook (Pattadar)'],
+    required_docs_te: ['FPO సభ్యత్వ కార్డు / ఆధార్', 'పట్టాదార్ పాస్‌బుక్'],
+    is_available: true,
+    is_placeholder: false,
+    sort_order: 1,
+    dealers: {
+      id: 'dddddddd-dddd-dddd-dddd-ddddddddddd1',
+      business_name_en: 'Shaligouraram Tractor Fleet',
+      business_name_te: 'శాలిగౌరారం ట్రాక్టర్ డీలర్',
+      phone: '+919876543210',
+      village: 'Shaligouraram',
+      is_active: true,
+    },
+  },
+  {
+    id: '11111111-1111-1111-1111-111111111107',
+    dealer_id: 'dddddddd-dddd-dddd-dddd-ddddddddddd2',
+    slug: 'agri-drone-spraying',
+    category: 'drone',
+    name_en: 'Agri-Drone Spraying Service',
+    name_te: 'అగ్రి-డ్రోన్ పిచికారీ సేవ',
+    description_en:
+      'Precision drone spraying for paddy, cotton, and pulses — fast coverage with minimal water.',
+    description_te:
+      'వరి, పత్తి మరియు పప్పుధాన్యాలకు తక్కువ నీటితో వేగవంతమైన డ్రోన్ పిచికారీ సేవ.',
+    price_inr: 500,
+    unit_en: 'per acre',
+    unit_te: 'ఎకరాకు',
+    required_docs_en: ['Field Location / Landmark', 'Aadhaar Card'],
+    required_docs_te: ['పొలం లొకేషన్', 'ఆధార్ కార్డు'],
+    is_available: true,
+    is_placeholder: false,
+    sort_order: 2,
+    dealers: {
+      id: 'dddddddd-dddd-dddd-dddd-ddddddddddd2',
+      business_name_en: 'Nalgonda Drone Team',
+      business_name_te: 'నల్లగొండ డ్రోన్ టీమ్',
+      phone: '+919876543211',
+      village: 'Shaligouraram',
+      is_active: true,
+    },
+  },
+  {
+    id: '11111111-1111-1111-1111-111111111104',
+    dealer_id: null,
+    slug: 'crop-advice',
+    category: 'crop_advice',
+    name_en: 'Crop Advisory & Pest Guidance',
+    name_te: 'పంట సలహా మరియు చీడపీడల నివారణ',
+    description_en:
+      'One-on-one agronomy consultation for pest management, irrigation scheduling, and seasonal planning.',
+    description_te:
+      'చీడపీడల నివారణ, నీటి యాజమాన్యం మరియు సీజనల్ పంట ప్రణాళికపై నిపుణుల సలహాలు.',
+    price_inr: 0,
+    unit_en: 'Free for members',
+    unit_te: 'సభ్యులకు ఉచితం',
+    required_docs_en: ['Crop Photo (optional)', 'FPO Member Phone'],
+    required_docs_te: ['పంట ఫోటో (ఐచ్ఛికం)', 'FPO సభ్యుని ఫోన్ నంబర్'],
+    is_available: true,
+    is_placeholder: false,
+    sort_order: 3,
+  },
+];
+
+export const PLACEHOLDER_PRODUCTS: ProductCrop[] = [
+  {
+    id: '22222222-2222-2222-2222-222222222201',
+    type: 'input_product',
+    name_en: 'Certified Paddy Seeds (Telangana Sona)',
+    name_te: 'ధృవీకరించిన వరి విత్తనాలు (తెలంగాణ సోనా)',
+    description_en: '[PLACEHOLDER] High-yielding, low-GI paddy variety suited for Nalgonda district.',
+    description_te: '[PLACEHOLDER] నల్లగొండ జిల్లాకు అనుకూలమైన అధిక దిగుబడి వరి రకం.',
+    season_en: 'Kharif & Rabi',
+    season_te: 'ఖరీఫ్ & రబీ',
+    price_note_en: '[PLACEHOLDER] Contact FPO counter for current bag rate',
+    price_note_te: '[PLACEHOLDER] ప్రస్తుత ధర కోసం FPO కేంద్రాన్ని సంప్రదించండి',
+    is_available: true,
+    is_placeholder: true,
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222202',
+    type: 'input_product',
+    name_en: 'Neem-Coated Urea & Complex Fertilisers',
+    name_te: 'వేప పూత యూరియా మరియు కాంప్లెక్స్ ఎరువులు',
+    description_en: '[PLACEHOLDER] Government-approved fertilisers available at member-friendly rates.',
+    description_te: '[PLACEHOLDER] సభ్యులకు అందుబాటు ధరలో నాణ్యమైన ఎరువులు.',
+    season_en: 'All Seasons',
+    season_te: 'అన్ని సీజన్లు',
+    price_note_en: '[PLACEHOLDER] MRP / Subsidised rate as per stock',
+    price_note_te: '[PLACEHOLDER] స్టాక్ ఆధారంగా ప్రభుత్వ ధర',
+    is_available: true,
+    is_placeholder: true,
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222203',
+    type: 'fpo_crop',
+    name_en: 'Fine Paddy (RNR-15048)',
+    name_te: 'సన్న వరి (RNR-15048)',
+    description_en: '[PLACEHOLDER] Locally grown fine grain paddy aggregated from Shaligouraram FPO members.',
+    description_te: '[PLACEHOLDER] శాలిగౌరారం FPO రైతులు పండించిన నాణ్యమైన సన్న వరి.',
+    season_en: 'Kharif / Rabi Harvest',
+    season_te: 'ఖరీఫ్ / రబీ పంట',
+    price_note_en: '[PLACEHOLDER] Bulk buyer enquiries welcome',
+    price_note_te: '[PLACEHOLDER] హోల్‌సేల్ కొనుగోలు విచారణలు స్వాగతం',
+    is_available: true,
+    is_placeholder: true,
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222204',
+    type: 'fpo_crop',
+    name_en: 'Red Gram (Kandi) & Cotton',
+    name_te: 'కందులు మరియు పత్తి',
+    description_en: '[PLACEHOLDER] Rainfed pulses and cotton procured directly from member farmers.',
+    description_te: '[PLACEHOLDER] సభ్య రైతుల నుండి నేరుగా సేకరించిన కందులు మరియు పత్తి.',
+    season_en: 'Kharif',
+    season_te: 'ఖరీఫ్',
+    price_note_en: '[PLACEHOLDER] Seasonal procurement',
+    price_note_te: '[PLACEHOLDER] సీజనల్ సేకరణ',
+    is_available: true,
+    is_placeholder: true,
+  },
+];
+
+export const PLACEHOLDER_STORIES: FarmerStory[] = [
+  {
+    id: '33333333-3333-3333-3333-333333333301',
+    farmer_name_en: '[PLACEHOLDER] Farmer Member Story 1',
+    farmer_name_te: '[PLACEHOLDER] రైతు సభ్యుని కథనం 1',
+    village_en: 'Shaligouraram',
+    village_te: 'శాలిగౌరారం',
+    crop_en: 'Paddy',
+    crop_te: 'వరి',
+    story_en:
+      '[PLACEHOLDER] Replace this sample story from the Staff Admin panel with a real farmer member testimonial after verification.',
+    story_te:
+      '[PLACEHOLDER] ధృవీకరించిన తర్వాత అడ్మిన్ ప్యానెల్ నుండి నిజమైన రైతు అనుభవాన్ని ఇక్కడ చేర్చండి.',
+    is_published: true,
+    is_placeholder: true,
+  },
+  {
+    id: '33333333-3333-3333-3333-333333333302',
+    farmer_name_en: '[PLACEHOLDER] Farmer Member Story 2',
+    farmer_name_te: '[PLACEHOLDER] రైతు సభ్యుని కథనం 2',
+    village_en: 'Nearby Village, Shaligouraram Mandal',
+    village_te: 'శాలిగౌరారం మండలం',
+    crop_en: 'Cotton & Red Gram',
+    crop_te: 'పత్తి & కందులు',
+    story_en:
+      '[PLACEHOLDER] Sample story showing how timely tractor booking and soil testing help reduce cultivation costs.',
+    story_te:
+      '[PLACEHOLDER] సమయానికి ట్రాక్టర్ బుకింగ్ మరియు భూసార పరీక్షల ద్వారా సాగు ఖర్చు తగ్గిన ఉదాహరణ కథనం.',
+    is_published: true,
+    is_placeholder: true,
+  },
+];
+
+export const PLACEHOLDER_NOTICES: Notice[] = [
+  {
+    id: '44444444-4444-4444-4444-444444444401',
+    title_en: '[PLACEHOLDER] Kharif Seed Distribution Schedule',
+    title_te: '[PLACEHOLDER] ఖరీఫ్ విత్తనాల పంపిణీ సమాచారం',
+    body_en:
+      '[PLACEHOLDER] FPO members can book seed bags online or visit the Shaligouraram FPO office with their Pattadar Passbook.',
+    body_te:
+      '[PLACEHOLDER] FPO సభ్యులు ఆన్‌లైన్‌లో లేదా శాలిగౌరారం FPO కార్యాలయంలో పట్టాదార్ పాస్‌బుక్‌తో విత్తనాలు పొందవచ్చు.',
+    priority: 'urgent',
+    is_published: true,
+    published_at: new Date().toISOString(),
+  },
+  {
+    id: '44444444-4444-4444-4444-444444444402',
+    title_en: '[PLACEHOLDER] Soil Testing Camp Notice',
+    title_te: '[PLACEHOLDER] భూసార పరీక్షా శిబిరం ప్రకటన',
+    body_en: '[PLACEHOLDER] Bring 500g soil samples from your field to get your Soil Health Card.',
+    body_te: '[PLACEHOLDER] మీ పొలం నుండి 500 గ్రాముల మట్టి నమూనా తెచ్చి భూసార కార్డు పొందండి.',
+    priority: 'normal',
+    is_published: true,
+    published_at: new Date().toISOString(),
+  },
+];

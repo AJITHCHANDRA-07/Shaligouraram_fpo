@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid #f9a825;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apple HIG 48px+ tap targets with quiet, tactile press feedback */
+.btn-primary {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-fpo-green px-5 py-3 text-base font-semibold text-white transition-colors duration-150 hover:bg-fpo-green-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.btn-secondary {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-3 text-base font-semibold text-stone-900 transition-colors duration-150 hover:bg-stone-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.btn-harvest {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-fpo-harvest px-5 py-3 text-base font-semibold text-stone-950 transition-colors duration-150 hover:bg-amber-400 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+}
