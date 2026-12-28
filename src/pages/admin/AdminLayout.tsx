@@ -1,53 +1,97 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { Bell, CalendarClock, ClipboardList, MessageSquare, ShieldCheck, Store, Tractor, Users } from 'lucide-react';
+import { useEffect } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { BarChart3, ImagePlus, Languages, LogOut, UserCheck } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
+import { useAuth } from '../../hooks/useAuth';
+import { supabase } from '../../lib/supabase';
+import {
+  fetchHomeSlides,
+  fetchServices,
+  setInstantAdminBookings,
+  setInstantAdminDealers,
+} from '../../lib/dataApi';
 
 export function AdminLayout() {
-  const { lang } = useLanguage();
+  const { lang, toggleLang } = useLanguage();
+  const { signOut, adminPhone, profile } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const phone = adminPhone || profile?.phone || '';
+    void Promise.all([
+      fetchServices(),
+      fetchHomeSlides(),
+      supabase.rpc('admin_get_bookings', { p_admin_phone: phone }).then((r) => {
+        if (Array.isArray(r.data)) setInstantAdminBookings(r.data);
+      }),
+      supabase.rpc('admin_get_dealers', { p_admin_phone: phone }).then((r) => {
+        if (Array.isArray(r.data)) setInstantAdminDealers(r.data);
+      }),
+    ]);
+  }, [adminPhone, profile?.phone]);
 
   const links = [
-    { to: '/admin', end: true, en: 'Bookings', te: 'బుకింగ్స్', icon: ClipboardList },
-    { to: '/admin/dealers', end: false, en: 'Dealers', te: 'డీలర్లు', icon: Store },
-    { to: '/admin/services', end: false, en: 'Services', te: 'సేవలు', icon: Tractor },
-    { to: '/admin/slots', end: false, en: 'Slots', te: 'స్లాట్‌లు', icon: CalendarClock },
-    { to: '/admin/farmers', end: false, en: 'Farmers', te: 'రైతులు', icon: Users },
-    { to: '/admin/enquiries', end: false, en: 'Enquiries', te: 'విచారణలు', icon: MessageSquare },
-    { to: '/admin/notices', end: false, en: 'Notices', te: 'ప్రకటనలు', icon: Bell },
+    { to: '/admin', end: true, en: 'Services & Stats', te: 'సేవలు & గణాంకాలు', icon: BarChart3 },
+    { to: '/admin/slides', end: false, en: 'Image Upload', te: 'ఫోటో అప్‌లోడ్', icon: ImagePlus },
+    { to: '/admin/dealers', end: false, en: 'Dealer Approvals', te: 'డీలర్ ఆమోదాలు', icon: UserCheck },
   ];
 
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/admin/login', { replace: true });
+  };
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div className="mb-4 flex items-center gap-2 rounded-2xl bg-fpo-harvest-light px-4 py-3 text-stone-900">
-        <ShieldCheck className="h-5 w-5 text-fpo-harvest-dark" aria-hidden="true" />
-        <span className="text-sm font-extrabold">
-          {lang === 'te' ? 'FPO స్టాఫ్ అడ్మిన్ ప్యానెల్' : 'FPO Staff Admin Panel'}
-        </span>
-      </div>
+    <div className="min-h-screen bg-[#FAF9F5] text-[#1B1C1A]">
+      <div className="mx-auto max-w-[1280px] px-6 py-8">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Admin sections" className="flex gap-2">
+            {links.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors ${
+                      isActive
+                        ? 'bg-[#167A3E] text-white shadow-sm'
+                        : 'border border-[#BECABC] bg-white text-[#1B1C1A] hover:bg-[#F4F4F0]'
+                    }`
+                  }
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span>{lang === 'te' ? item.te : item.en}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
 
-      <nav aria-label="Admin navigation" className="mb-6 flex gap-2 overflow-x-auto pb-2">
-        {links.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-bold transition-colors ${
-                  isActive
-                    ? 'bg-fpo-soil text-white'
-                    : 'border border-stone-200 bg-white text-stone-800 hover:bg-stone-100'
-                }`
-              }
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label={lang === 'te' ? 'Switch to English' : 'తెలుగులోకి మార్చండి'}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#BECABC] bg-white px-4 text-sm font-semibold text-[#1B1C1A] hover:bg-[#F4F4F0]"
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{lang === 'te' ? item.te : item.en}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+              <Languages className="h-4 w-4 text-[#167A3E]" aria-hidden="true" />
+              <span>{lang === 'te' ? 'EN' : 'తెలుగు'}</span>
+            </button>
 
-      <Outlet />
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#BECABC] bg-white px-4 text-sm font-semibold text-[#1B1C1A] hover:bg-[#F4F4F0]"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              {lang === 'te' ? 'లాగ్ అవుట్' : 'Logout'}
+            </button>
+          </div>
+        </div>
+
+        <Outlet />
+      </div>
     </div>
   );
 }

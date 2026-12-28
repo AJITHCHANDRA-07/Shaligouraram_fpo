@@ -10,11 +10,13 @@ interface AuthContextValue {
   user: User | null;
   profile: Profile | null;
   dealer: Dealer | null;
+  adminPhone: string | null;
   loading: boolean;
   isAdmin: boolean;
   isDealer: boolean;
   isDemoMode: boolean;
   setDemoRole: (role: DemoRole) => void;
+  setVerifiedAdminPhone: (phone: string | null) => void;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -25,6 +27,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [dealer, setDealer] = useState<Dealer | null>(null);
+  const [adminPhone, setAdminPhoneState] = useState<string | null>(() => {
+    return sessionStorage.getItem('sg_fpo_admin_phone');
+  });
   const [demoRole, setDemoRoleState] = useState<DemoRole>(() => {
     if (isSupabaseConfigured) return null;
     const saved = localStorage.getItem('sg_fpo_demo_role');
@@ -89,12 +94,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     else localStorage.removeItem('sg_fpo_demo_role');
   };
 
+  const setVerifiedAdminPhone = (phone: string | null) => {
+    setAdminPhoneState(phone);
+    if (phone) sessionStorage.setItem('sg_fpo_admin_phone', phone);
+    else sessionStorage.removeItem('sg_fpo_admin_phone');
+  };
+
   const signOut = async () => {
     if (isSupabaseConfigured) {
       await supabase.auth.signOut();
     } else {
       setDemoRole(null);
     }
+    setVerifiedAdminPhone(null);
     setSession(null);
     setProfile(null);
     setDealer(null);
@@ -103,6 +115,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isDemoMode = !isSupabaseConfigured && demoRole !== null;
   const demoUser = isDemoMode
     ? ({ id: `demo-${demoRole}`, phone: '+919876543210' } as unknown as User)
+    : adminPhone
+    ? ({ id: 'db-verified-admin', phone: adminPhone } as unknown as User)
     : null;
   const demoProfile: Profile | null = isDemoMode
     ? {
@@ -131,8 +145,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ? {
           id: 'dddddddd-dddd-dddd-dddd-ddddddddddd1',
           owner_id: 'demo-dealer',
-          business_name_en: '[DEMO] Shaligouraram Tractor & Drone Dealer',
-          business_name_te: '[DEMO] శాలిగౌరారం ట్రాక్టర్ & డ్రోన్ డీలర్',
+          business_name_en: 'Shaligouraram Tractor & Drone Dealer',
+          business_name_te: 'శాలిగౌరారం ట్రాక్టర్ & డ్రోన్ డీలర్',
           service_category: 'machinery',
           phone: '+919876543210',
           village: 'Shaligouraram',
@@ -149,15 +163,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user: session?.user ?? demoUser,
         profile: profile ?? demoProfile,
         dealer: dealer ?? demoDealer,
+        adminPhone,
         loading,
         isAdmin: isDemoMode
           ? demoRole === 'admin'
-          : profile?.role === 'admin' && profile?.is_active !== false,
+          : Boolean(adminPhone) || (profile?.role === 'admin' && profile?.is_active !== false),
         isDealer: isDemoMode
           ? demoRole === 'dealer'
           : Boolean(dealer && dealer.is_active && profile?.is_active !== false),
         isDemoMode,
         setDemoRole,
+        setVerifiedAdminPhone,
         refreshProfile,
         signOut,
       }}

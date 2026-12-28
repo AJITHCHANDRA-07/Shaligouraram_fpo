@@ -10,7 +10,7 @@ type LoginTab = 'farmer' | 'dealer' | 'admin';
 
 export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
   const { lang } = useLanguage();
-  const { user, isAdmin, isDealer, dealer, setDemoRole } = useAuth();
+  const { user, isAdmin, isDealer, dealer, setDemoRole, setVerifiedAdminPhone } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -87,6 +87,32 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
     setLoading(true);
     try {
       const normalized = normalizeIndianPhone(parsed.data);
+
+      // Check DB authorized_admins table on Admin tab (or for any admin number)
+      if (roleTab === 'admin') {
+        const { data: adminCheck, error: adminErr } = await supabase.rpc('admin_phone_login', {
+          p_phone: normalized,
+        });
+        if (adminErr) {
+          throw new Error(
+            adminErr.message.includes('admin_phone_login')
+              ? 'Please run supabase/migration_v3_slides_admin.sql in Supabase SQL Editor first.'
+              : adminErr.message
+          );
+        }
+        if (adminCheck?.authorized) {
+          await supabase.auth.signOut();
+          setVerifiedAdminPhone(normalized);
+          navigate('/admin', { replace: true });
+          return;
+        }
+        throw new Error(
+          lang === 'te'
+            ? 'ఈ నంబర్‌కు అడ్మిన్ అనుమతి లేదు.'
+            : 'This mobile number is not authorised for Admin access.'
+        );
+      }
+
       const { error: otpError } = await supabase.auth.signInWithOtp({ phone: normalized });
       if (otpError) throw otpError;
       setStep('otp');

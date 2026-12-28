@@ -17,6 +17,10 @@ import { EnquiryPage } from './pages/public/EnquiryPage';
 import { ContactPage } from './pages/public/ContactPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { BookServicePage } from './pages/farmer/BookServicePage';
+import { AdminLayout } from './pages/admin/AdminLayout';
+import { AdminBookingsPage } from './pages/admin/AdminBookingsPage';
+import { AdminSlidesPage } from './pages/admin/AdminSlidesPage';
+import { AdminDealersPage } from './pages/admin/AdminDealersPage';
 
 // Lazy-load only heavy/staff portals (Farmer history, Dealer, Admin)
 const FarmerLayout = lazy(() => import('./pages/farmer/FarmerLayout').then((m) => ({ default: m.FarmerLayout })));
@@ -29,15 +33,6 @@ const ProfilePage = lazy(() => import('./pages/farmer/ProfilePage').then((m) => 
 const DealerDashboardPage = lazy(() =>
   import('./pages/dealer/DealerDashboardPage').then((m) => ({ default: m.DealerDashboardPage }))
 );
-
-const AdminLayout = lazy(() => import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
-const AdminBookingsPage = lazy(() => import('./pages/admin/AdminBookingsPage').then((m) => ({ default: m.AdminBookingsPage })));
-const AdminDealersPage = lazy(() => import('./pages/admin/AdminDealersPage').then((m) => ({ default: m.AdminDealersPage })));
-const AdminServicesPage = lazy(() => import('./pages/admin/AdminServicesPage').then((m) => ({ default: m.AdminServicesPage })));
-const AdminSlotsPage = lazy(() => import('./pages/admin/AdminSlotsPage').then((m) => ({ default: m.AdminSlotsPage })));
-const AdminFarmersPage = lazy(() => import('./pages/admin/AdminFarmersPage').then((m) => ({ default: m.AdminFarmersPage })));
-const AdminEnquiriesPage = lazy(() => import('./pages/admin/AdminEnquiriesPage').then((m) => ({ default: m.AdminEnquiriesPage })));
-const AdminNoticesPage = lazy(() => import('./pages/admin/AdminNoticesPage').then((m) => ({ default: m.AdminNoticesPage })));
 
 function ScrollToTop() {
   const { pathname, search } = useLocation();
@@ -56,6 +51,84 @@ function PageLoader() {
   );
 }
 
+function AppShell() {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin') && pathname !== '/admin/login';
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      {!isAdminRoute && <Navbar />}
+      <main className="flex-1">
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            {/* Public Routes (0ms instant switch) */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/services/:slug" element={<ServicesPage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/stories" element={<StoriesPage />} />
+            <Route path="/enquiry" element={<EnquiryPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/dealer/login" element={<LoginPage defaultRole="dealer" />} />
+            <Route path="/admin/login" element={<LoginPage defaultRole="admin" />} />
+
+            {/* Direct No-Login Farmer Booking Routes (Unique per Service) */}
+            <Route path="/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
+            <Route path="/book/:slug" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
+            <Route path="/farmer/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
+
+            {/* Dealer Routes */}
+            <Route
+              path="/dealer"
+              element={
+                <ProtectedRoute>
+                  <DealerDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Farmer Routes (Optional Login for History) */}
+            <Route
+              path="/farmer"
+              element={
+                <ProtectedRoute>
+                  <FarmerLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="bookings" element={<MyBookingsPage />} />
+              <Route path="enquiries" element={<MyEnquiriesPage />} />
+              <Route path="notices" element={<NoticesPage />} />
+              <Route path="profile" element={<ProfilePage />} />
+            </Route>
+
+            {/* Dedicated Staff Admin Dashboard (Service Tracking + Image Upload only) */}
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requireAdmin>
+                  <AdminLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<AdminBookingsPage />} />
+              <Route path="slides" element={<AdminSlidesPage />} />
+              <Route path="dealers" element={<AdminDealersPage />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </main>
+      {!isAdminRoute && <Footer />}
+    </div>
+  );
+}
+
 export function App() {
   // Warm public data cache immediately in background so all header tabs render instantaneously
   useEffect(() => {
@@ -67,80 +140,7 @@ export function App() {
       <AuthProvider>
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <ScrollToTop />
-          <div className="flex min-h-screen flex-col">
-            <Navbar />
-            <main className="flex-1">
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
-                  {/* Public Routes (0ms instant switch) */}
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/about" element={<AboutPage />} />
-                  <Route path="/services" element={<ServicesPage />} />
-                  <Route path="/services/:slug" element={<ServicesPage />} />
-                  <Route path="/products" element={<ProductsPage />} />
-                  <Route path="/stories" element={<StoriesPage />} />
-                  <Route path="/enquiry" element={<EnquiryPage />} />
-                  <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route path="/dealer/login" element={<LoginPage defaultRole="dealer" />} />
-                  <Route path="/admin/login" element={<LoginPage defaultRole="admin" />} />
-
-                  {/* Direct No-Login Farmer Booking Routes (Unique per Service) */}
-                  <Route path="/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
-                  <Route path="/book/:slug" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
-                  <Route path="/farmer/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
-
-                  {/* Dealer Routes */}
-                  <Route
-                    path="/dealer"
-                    element={
-                      <ProtectedRoute>
-                        <DealerDashboardPage />
-                      </ProtectedRoute>
-                    }
-                  />
-
-                  {/* Farmer Routes (Optional Login for History) */}
-                  <Route
-                    path="/farmer"
-                    element={
-                      <ProtectedRoute>
-                        <FarmerLayout />
-                      </ProtectedRoute>
-                    }
-                  >
-                    <Route index element={<Navigate to="dashboard" replace />} />
-                    <Route path="dashboard" element={<DashboardPage />} />
-                    <Route path="bookings" element={<MyBookingsPage />} />
-                    <Route path="enquiries" element={<MyEnquiriesPage />} />
-                    <Route path="notices" element={<NoticesPage />} />
-                    <Route path="profile" element={<ProfilePage />} />
-                  </Route>
-
-                  {/* Staff Admin Routes */}
-                  <Route
-                    path="/admin"
-                    element={
-                      <ProtectedRoute requireAdmin>
-                        <AdminLayout />
-                      </ProtectedRoute>
-                    }
-                  >
-                    <Route index element={<AdminBookingsPage />} />
-                    <Route path="dealers" element={<AdminDealersPage />} />
-                    <Route path="services" element={<AdminServicesPage />} />
-                    <Route path="slots" element={<AdminSlotsPage />} />
-                    <Route path="farmers" element={<AdminFarmersPage />} />
-                    <Route path="enquiries" element={<AdminEnquiriesPage />} />
-                    <Route path="notices" element={<AdminNoticesPage />} />
-                  </Route>
-
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </Suspense>
-            </main>
-            <Footer />
-          </div>
+          <AppShell />
         </BrowserRouter>
       </AuthProvider>
     </LanguageProvider>

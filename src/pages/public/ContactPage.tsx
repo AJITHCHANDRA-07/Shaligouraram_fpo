@@ -35,7 +35,10 @@ export function ContactPage() {
               <h2 className="font-bold text-stone-900">
                 {lang === 'te' ? 'ఫోన్ & హెల్ప్‌డెస్క్' : 'Phone & Helpdesk'}
               </h2>
-              <p className="mt-1 text-sm text-stone-700">+91 98765 43210</p>
+              <p className="mt-1 text-sm text-stone-700">
+                <a href="tel:8985685318" className="hover:underline">8985685318</a> /{' '}
+                <a href="tel:6281249400" className="hover:underline">6281249400</a>
+              </p>
             </div>
           </div>
 

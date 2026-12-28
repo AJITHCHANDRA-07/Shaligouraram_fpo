@@ -11,9 +11,9 @@
     html {
       scroll-behavior: auto;
     }
-    *,
-    *::before,
-    *::after {
+    *:not(.animate-train-marquee),
+    *:not(.animate-train-marquee)::before,
+    *:not(.animate-train-marquee)::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -28,6 +28,26 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes train-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-train-marquee {
+  display: flex;
+  width: max-content;
+  animation: train-marquee-ltr 26s linear infinite;
+  will-change: transform;
+}
+
+.animate-train-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* Apple HIG 48px+ tap targets with quiet, tactile press feedback */

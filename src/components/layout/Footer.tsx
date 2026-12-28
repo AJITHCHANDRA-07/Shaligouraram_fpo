@@ -49,16 +49,22 @@ export function Footer() {
                   : 'Shaligouraram Mandal, Nalgonda District, Telangana - 508210'}
               </span>
             </li>
-            <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 shrink-0 text-fpo-harvest" aria-hidden="true" />
-              <span>+91 98765 43210</span>
+            <li className="flex items-start gap-2">
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-fpo-harvest" aria-hidden="true" />
+              <div className="flex flex-col gap-0.5">
+                <a href="tel:8985685318" className="hover:underline">8985685318</a>
+                <a href="tel:6281249400" className="hover:underline">6281249400</a>
+              </div>
             </li>
           </ul>
         </div>
       </div>
 
       <div className="border-t border-emerald-800/80 px-4 py-4 text-center text-xs text-emerald-200">
-        © {new Date().getFullYear()} {t.fpoName}. {lang === 'te' ? 'రైతుల సహకారంతో నిర్మించబడింది.' : 'Built for Farmer Members.'}
+        © {new Date().getFullYear()} {t.fpoName}.{' '}
+        {lang === 'te'
+          ? 'NABARD సహకారంతో ఏర్పాటు చేయడం జరిగింది.'
+          : 'Established with the support of NABARD.'}
       </div>
     </footer>
   );

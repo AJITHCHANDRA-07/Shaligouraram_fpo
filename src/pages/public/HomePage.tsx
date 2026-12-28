@@ -17,12 +17,11 @@ import {
   Truck,
 } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
-import { fetchNotices, fetchServices } from '../../lib/dataApi';
-import { PLACEHOLDER_NOTICES, PLACEHOLDER_SERVICES } from '../../data/placeholders';
+import { fetchHomeSlides, fetchNotices, fetchServices } from '../../lib/dataApi';
+import { PLACEHOLDER_NOTICES, PLACEHOLDER_SERVICES, PLACEHOLDER_SLIDES } from '../../data/placeholders';
 import { useDeviceCapability } from '../../hooks/useDeviceCapability';
 import { HeroFallback } from '../../components/home/HeroFallback';
-import { ServiceCard } from '../../components/ui/ServiceCard';
-import type { Notice, Service } from '../../types/database';
+import type { HomeSlide, Notice, Service } from '../../types/database';
 
 const CropField3D = lazy(() => import('../../components/home/CropField3D'));
 
@@ -30,6 +29,7 @@ export function HomePage() {
   const { lang, t, bi } = useLanguage();
   const { canRender3D, prefersReducedMotion } = useDeviceCapability();
   const [services, setServices] = useState<Service[]>(() => PLACEHOLDER_SERVICES.slice(0, 6));
+  const [slides, setSlides] = useState<HomeSlide[]>(() => PLACEHOLDER_SLIDES);
   const [notices, setNotices] = useState<Notice[]>(() => PLACEHOLDER_NOTICES.slice(0, 2));
   const [heroMode, setHeroMode] = useState<'photo' | '3d'>('photo');
   const [estServiceId, setEstServiceId] = useState(() => PLACEHOLDER_SERVICES[0]?.id || '');
@@ -39,11 +39,14 @@ export function HomePage() {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    Promise.all([fetchServices(), fetchNotices()]).then(([svcList, noticeList]) => {
-      setServices(svcList.slice(0, 6));
-      if (svcList[0]) setEstServiceId(svcList[0].id);
-      setNotices(noticeList.slice(0, 2));
-    });
+    Promise.all([fetchServices(), fetchNotices(), fetchHomeSlides()]).then(
+      ([svcList, noticeList, slideList]) => {
+        setServices(svcList.slice(0, 6));
+        if (svcList[0]) setEstServiceId(svcList[0].id);
+        setNotices(noticeList.slice(0, 2));
+        if (slideList.length > 0) setSlides(slideList);
+      }
+    );
   }, []);
 
   useEffect(() => {
@@ -509,29 +512,43 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Featured Services */}
+      {/* Kinetic Animated Slideshow — What We Have Done & Track Record */}
       <section className="home-reveal space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-stone-900">
-              {t.nav.services}
-            </h2>
-            <p className="mt-1 text-sm text-stone-600">
-              {lang === 'te'
-                ? 'శాలిగౌరారం FPO ద్వారా లభించే ముఖ్య రైతు సేవలు'
-                : 'Verified services available through Shaligouraram FPO'}
-            </p>
-          </div>
-          <Link to="/services" className="btn-secondary">
-            {t.hero.ctaServices}
-            <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-          </Link>
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight text-stone-900">
+            {lang === 'te' ? 'మేము చేసిన పనులు & మా ట్రాక్ రికార్డ్' : 'What We Have Done & Our Track Record'}
+          </h2>
+          <p className="mt-1 text-sm text-stone-600">
+            {lang === 'te'
+              ? 'శాలిగౌరారం FPO ద్వారా నిర్వహించిన కార్యక్రమాలు మరియు క్షేత్ర స్థాయి సేవలు'
+              : 'Programs, field operations, and initiatives organised by Shaligouraram FPO'}
+          </p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => (
-            <ServiceCard key={service.id} service={service} />
-          ))}
+        <div className="relative overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm">
+          <div className="animate-train-marquee gap-5">
+            {[...slides, ...slides].map((slide, idx) => (
+              <div
+                key={`${slide.id}-${idx}`}
+                className="w-80 shrink-0 overflow-hidden rounded-2xl border border-stone-200 bg-fpo-cream sm:w-96"
+              >
+                <div className="h-52 w-full bg-stone-100 sm:h-56">
+                  <img
+                    src={slide.image_url}
+                    alt={bi(slide.caption_en, slide.caption_te) || 'FPO track record'}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                {(slide.caption_en || slide.caption_te) && (
+                  <p className="truncate px-4 py-3 text-sm font-semibold text-stone-900">
+                    {bi(slide.caption_en, slide.caption_te)}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

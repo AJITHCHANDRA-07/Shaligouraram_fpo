@@ -168,3 +168,13 @@ export interface Notice {
   is_published: boolean;
   published_at: string;
 }
+
+export interface HomeSlide {
+  id: string;
+  image_url: string;
+  caption_en: string;
+  caption_te: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at?: string;
+}

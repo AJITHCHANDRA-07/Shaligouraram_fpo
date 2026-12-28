@@ -3,14 +3,107 @@ import {
   PLACEHOLDER_NOTICES,
   PLACEHOLDER_PRODUCTS,
   PLACEHOLDER_SERVICES,
+  PLACEHOLDER_SLIDES,
   PLACEHOLDER_STORIES,
 } from '../data/placeholders';
-import type { FarmerStory, Notice, ProductCrop, Service, ServiceSlot } from '../types/database';
+import type { FarmerStory, HomeSlide, Notice, ProductCrop, Service, ServiceSlot } from '../types/database';
 
 let cachedServices: Service[] | null = null;
 let cachedProducts: ProductCrop[] | null = null;
 let cachedStories: FarmerStory[] | null = null;
 let cachedNotices: Notice[] | null = null;
+let cachedSlides: HomeSlide[] | null = null;
+let cachedAdminBookings: unknown[] | null = null;
+let cachedAdminDealers: unknown[] | null = null;
+
+function readLocal<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocal(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function getInstantServices(): Service[] {
+  if (cachedServices) return cachedServices;
+  const local = readLocal<Service[]>('sg_cache_services');
+  if (local && local.length > 0) {
+    cachedServices = local;
+    return local;
+  }
+  return PLACEHOLDER_SERVICES;
+}
+
+export function getInstantHomeSlides(): HomeSlide[] {
+  if (cachedSlides) return cachedSlides;
+  const local = readLocal<HomeSlide[]>('sg_cache_slides');
+  if (local && local.length > 0) {
+    cachedSlides = local;
+    return local;
+  }
+  return PLACEHOLDER_SLIDES;
+}
+
+export function getInstantAdminBookings<T>(): T[] {
+  if (cachedAdminBookings) return cachedAdminBookings as T[];
+  const local = readLocal<T[]>('sg_cache_admin_bookings');
+  if (local) {
+    cachedAdminBookings = local;
+    return local;
+  }
+  return [];
+}
+
+export function setInstantAdminBookings<T>(rows: T[]) {
+  cachedAdminBookings = rows;
+  writeLocal('sg_cache_admin_bookings', rows);
+}
+
+export function getInstantAdminDealers<T>(): T[] {
+  if (cachedAdminDealers) return cachedAdminDealers as T[];
+  const local = readLocal<T[]>('sg_cache_admin_dealers');
+  if (local) {
+    cachedAdminDealers = local;
+    return local;
+  }
+  return [];
+}
+
+export function setInstantAdminDealers<T>(rows: T[]) {
+  cachedAdminDealers = rows;
+  writeLocal('sg_cache_admin_dealers', rows);
+}
+
+export function clearSlidesCache() {
+  cachedSlides = null;
+  try {
+    localStorage.removeItem('sg_cache_slides');
+  } catch {
+    // Ignore
+  }
+}
+
+export async function fetchHomeSlides(): Promise<HomeSlide[]> {
+  if (!isSupabaseConfigured) return PLACEHOLDER_SLIDES;
+  const { data, error } = await supabase
+    .from('home_slides')
+    .select('*')
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
+  if (error || !data || data.length === 0) return getInstantHomeSlides();
+  cachedSlides = data as HomeSlide[];
+  writeLocal('sg_cache_slides', cachedSlides);
+  return cachedSlides;
+}
 
 export async function fetchServices(): Promise<Service[]> {
   if (cachedServices) return cachedServices;
@@ -19,8 +112,9 @@ export async function fetchServices(): Promise<Service[]> {
     .from('services')
     .select('*, dealers(id, business_name_en, business_name_te, phone, village, is_active)')
     .order('sort_order', { ascending: true });
-  if (error || !data || data.length === 0) return PLACEHOLDER_SERVICES;
+  if (error || !data || data.length === 0) return getInstantServices();
   cachedServices = data as Service[];
+  writeLocal('sg_cache_services', cachedServices);
   return cachedServices;
 }
 

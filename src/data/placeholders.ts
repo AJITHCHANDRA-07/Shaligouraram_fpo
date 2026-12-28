@@ -1,4 +1,39 @@
-import type { FarmerStory, Notice, ProductCrop, Service } from '../types/database';
+import type { FarmerStory, HomeSlide, Notice, ProductCrop, Service } from '../types/database';
+
+export const PLACEHOLDER_SLIDES: HomeSlide[] = [
+  {
+    id: 'slide-1',
+    image_url: '/images/tractor-field.jpg',
+    caption_en: 'Tractor & Rotavator Hire',
+    caption_te: 'ట్రాక్టర్ మరియు రొటావేటర్ అద్దె',
+    sort_order: 1,
+    is_active: true,
+  },
+  {
+    id: 'slide-2',
+    image_url: '/images/agri-drone.jpg',
+    caption_en: 'Agri-Drone Precision Spraying',
+    caption_te: 'అగ్రి-డ్రోన్ పిచికారీ సేవ',
+    sort_order: 2,
+    is_active: true,
+  },
+  {
+    id: 'slide-3',
+    image_url: '/images/farmers-gathering.jpg',
+    caption_en: 'Shaligouraram FPO Farmer Members',
+    caption_te: 'శాలిగౌరారం FPO రైతు సభ్యులు',
+    sort_order: 3,
+    is_active: true,
+  },
+  {
+    id: 'slide-4',
+    image_url: '/images/paddy-grain-closeup.jpg',
+    caption_en: 'Quality Paddy Harvest & Seeds',
+    caption_te: 'నాణ్యమైన వరి ధాన్యం & విత్తనాలు',
+    sort_order: 4,
+    is_active: true,
+  },
+];
 
 export const PLACEHOLDER_SERVICES: Service[] = [
   {

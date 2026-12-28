@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Calendar, CheckCircle2, ClipboardCheck, Clock, Search } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
@@ -54,6 +54,21 @@ export function BookServicePage() {
       ? Math.round(profile.land_acres * 2) / 2
       : 1
   );
+
+  const dateInputRef = useRef<HTMLInputElement>(null);
+  const timeInputRef = useRef<HTMLInputElement>(null);
+
+  const openNativePicker = (input: HTMLInputElement | null) => {
+    if (!input) return;
+    input.focus();
+    if (typeof input.showPicker === 'function') {
+      try {
+        input.showPicker();
+      } catch {
+        // Ignore if browser blocks showPicker
+      }
+    }
+  };
 
   const [selectedDate, setSelectedDate] = useState(() => {
     const tomorrow = new Date();
@@ -329,17 +344,23 @@ export function BookServicePage() {
                 {lang === 'te' ? 'తేదీ ఎంచుకోండి *' : 'Select Date *'}
               </label>
               <div className="relative flex items-center">
-                <Calendar
-                  className="pointer-events-none absolute left-3.5 h-5 w-5 text-fpo-green"
-                  aria-hidden="true"
-                />
+                <button
+                  type="button"
+                  onClick={() => openNativePicker(dateInputRef.current)}
+                  aria-label={lang === 'te' ? 'తేదీ క్యాలెండర్ తెరవండి' : 'Open date calendar'}
+                  className="absolute left-1.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-fpo-green transition-colors hover:bg-fpo-green/10 active:scale-95"
+                >
+                  <Calendar className="h-5 w-5" aria-hidden="true" />
+                </button>
                 <input
+                  ref={dateInputRef}
                   id="book-date"
                   type="date"
                   min={minDate}
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-stone-300 bg-white pl-11 pr-3 text-base"
+                  onClick={() => openNativePicker(dateInputRef.current)}
+                  className="min-h-12 w-full cursor-pointer rounded-xl border border-stone-300 bg-white pl-11 pr-3 text-base"
                   required
                 />
               </div>
@@ -350,16 +371,22 @@ export function BookServicePage() {
                 {lang === 'te' ? 'ఎప్పుడు రావాలి (సమయం) *' : 'When to Come (Start Time) *'}
               </label>
               <div className="relative flex items-center">
-                <Clock
-                  className="pointer-events-none absolute left-3.5 h-5 w-5 text-fpo-green"
-                  aria-hidden="true"
-                />
+                <button
+                  type="button"
+                  onClick={() => openNativePicker(timeInputRef.current)}
+                  aria-label={lang === 'te' ? 'సమయం ఎంచుకోండి' : 'Open time picker'}
+                  className="absolute left-1.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-fpo-green transition-colors hover:bg-fpo-green/10 active:scale-95"
+                >
+                  <Clock className="h-5 w-5" aria-hidden="true" />
+                </button>
                 <input
+                  ref={timeInputRef}
                   id="book-time"
                   type="time"
                   value={preferredTime}
                   onChange={(e) => setPreferredTime(e.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-stone-300 bg-white pl-11 pr-3 text-base"
+                  onClick={() => openNativePicker(timeInputRef.current)}
+                  className="min-h-12 w-full cursor-pointer rounded-xl border border-stone-300 bg-white pl-11 pr-3 text-base"
                   required
                 />
               </div>
