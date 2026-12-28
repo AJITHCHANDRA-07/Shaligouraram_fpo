@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImagePlus, Mic, MicOff, Trash2 } from 'lucide-react';
+import { Check, ImagePlus, Mic, MicOff, Pencil, Trash2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../hooks/useAuth';
 import { useLanguage } from '../../lib/i18n';
@@ -40,6 +40,9 @@ export function AdminSlidesPage() {
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [caption, setCaption] = useState('');
   const [saving, setSaving] = useState(false);
+  const [editingSlideId, setEditingSlideId] = useState<string | null>(null);
+  const [editCaption, setEditCaption] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
   const [speechLang, setSpeechLang] = useState<'te-IN' | 'en-IN'>('te-IN');
   const [listening, setListening] = useState(false);
   const [error, setError] = useState('');
@@ -208,6 +211,42 @@ export function AdminSlidesPage() {
     }
   };
 
+  const startEdit = (s: HomeSlide) => {
+    setEditingSlideId(s.id);
+    setEditCaption(bi(s.caption_en, s.caption_te) || s.caption_en || s.caption_te || '');
+    setError('');
+    setStatusMsg('');
+  };
+
+  const saveEdit = async (slideId: string) => {
+    setError('');
+    setStatusMsg('');
+    setSavingEdit(true);
+    try {
+      const { error: err } = await supabase.rpc('admin_update_slide', {
+        p_admin_phone: effectivePhone,
+        p_slide_id: slideId,
+        p_caption_en: editCaption.trim(),
+        p_caption_te: editCaption.trim(),
+      });
+      if (err) {
+        throw new Error(
+          err.message.includes('admin_update_slide')
+            ? 'Please run supabase/migration_v5_edit_slide.sql in Supabase SQL Editor first.'
+            : err.message
+        );
+      }
+      clearSlidesCache();
+      setEditingSlideId(null);
+      setStatusMsg('Caption updated and live on Homepage!');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update caption');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -333,27 +372,75 @@ export function AdminSlidesPage() {
         </button>
       </form>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {slides.map((s) => (
-          <div key={s.id} className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
-            <div className="aspect-[16/9] bg-stone-100">
-              <img src={s.image_url} alt={s.caption_en || 'Slide'} className="h-full w-full object-cover" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {slides.map((s) => {
+          const isEditing = editingSlideId === s.id;
+          return (
+            <div key={s.id} className="overflow-hidden rounded-2xl border border-[#BECABC]/70 bg-white shadow-sm">
+              <div className="aspect-[16/10] bg-stone-100">
+                <img src={s.image_url} alt={s.caption_en || 'Slide'} className="h-full w-full object-cover" />
+              </div>
+
+              {isEditing ? (
+                <div className="space-y-2 p-3">
+                  <input
+                    type="text"
+                    value={editCaption}
+                    onChange={(e) => setEditCaption(e.target.value)}
+                    placeholder="Enter caption text"
+                    aria-label="Edit slide caption"
+                    className="min-h-[38px] w-full rounded-lg border border-[#BECABC] px-2.5 text-xs text-[#1B1C1A] focus:border-[#167A3E] focus:outline-none"
+                  />
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={savingEdit}
+                      onClick={() => saveEdit(s.id)}
+                      className="inline-flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-lg bg-[#167A3E] px-2.5 text-xs font-semibold text-white hover:bg-[#005F2C] disabled:opacity-50"
+                    >
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      {savingEdit ? 'Saving...' : 'Save'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingSlideId(null)}
+                      aria-label="Cancel edit"
+                      className="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-[#BECABC] px-2.5 text-xs font-semibold text-[#1B1C1A] hover:bg-[#F4F4F0]"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-2 p-3">
+                  <p className="truncate text-xs font-semibold text-[#1B1C1A] sm:text-sm">
+                    {bi(s.caption_en, s.caption_te) || 'FPO Slide'}
+                  </p>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(s)}
+                      aria-label="Edit caption"
+                      title="Edit caption"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#BECABC] text-[#1B1C1A] hover:bg-[#F4F4F0]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(s.id)}
+                      aria-label="Delete slide"
+                      title="Delete slide"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 text-red-700 hover:bg-red-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="flex items-center justify-between gap-2 p-4">
-              <p className="truncate text-sm font-semibold text-stone-900">
-                {bi(s.caption_en, s.caption_te) || 'FPO Slide'}
-              </p>
-              <button
-                type="button"
-                onClick={() => handleDelete(s.id)}
-                aria-label="Delete slide"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 text-red-700 hover:bg-red-50"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
