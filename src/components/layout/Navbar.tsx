@@ -59,17 +59,17 @@ export function Navbar() {
 
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-[#B7D7BF] bg-[#E3F2E6]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-fpo-green to-fpo-green-dark text-white shadow-sm">
-            <Sprout className="h-6 w-6" aria-hidden="true" />
+    <header className="sticky top-0 z-40 w-full border-b border-[#B7D7BF] bg-[#E3F2E6]/95 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+        <Link to="/" className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-2.5" onClick={() => setOpen(false)}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fpo-green to-fpo-green-dark text-white shadow-sm sm:h-11 sm:w-11 sm:rounded-2xl">
+            <Sprout className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
           </span>
-          <div>
-            <span className="block text-base font-extrabold leading-tight text-fpo-green-dark sm:text-lg">
+          <div className="min-w-0">
+            <span className="block truncate text-sm font-extrabold leading-tight text-fpo-green-dark sm:text-lg">
               {t.fpoName}
             </span>
-            <span className="block text-[11px] font-semibold text-fpo-soil">
+            <span className="block truncate text-[10px] font-semibold text-fpo-soil sm:text-[11px]">
               {lang === 'te' ? 'శాలిగౌరారం, తెలంగాణ' : 'Shaligouraram, Telangana'}
             </span>
           </div>
@@ -95,13 +95,13 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Night Mode'}
             title={isDark ? 'Day Mode' : 'Night Mode'}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 bg-fpo-cream px-3 py-2 text-stone-900 hover:bg-stone-200"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-300 bg-fpo-cream text-stone-900 hover:bg-stone-200 sm:min-h-11 sm:w-auto sm:px-3 sm:py-2"
           >
             {isDark ? (
               <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function Navbar() {
             type="button"
             onClick={toggleLang}
             aria-label={lang === 'te' ? 'Switch to English' : 'తెలుగులోకి మార్చండి'}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-stone-300 bg-fpo-cream px-3 py-2 text-sm font-bold text-stone-900 hover:bg-stone-200"
+            className="inline-flex h-10 items-center gap-1 rounded-xl border border-stone-300 bg-fpo-cream px-2.5 text-xs font-bold text-stone-900 hover:bg-stone-200 sm:min-h-11 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm"
           >
             <Languages className="h-4 w-4 text-fpo-green" aria-hidden="true" />
             <span>{lang === 'te' ? 'EN' : 'తెలుగు'}</span>

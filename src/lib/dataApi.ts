@@ -119,7 +119,8 @@ export async function fetchHomeSlides(): Promise<HomeSlide[]> {
     .from('home_slides')
     .select('*')
     .eq('is_active', true)
-    .order('sort_order', { ascending: true });
+    .order('sort_order', { ascending: true })
+    .range(0, 999);
   if (error || !Array.isArray(data)) {
     return cachedSlides ?? [];
   }

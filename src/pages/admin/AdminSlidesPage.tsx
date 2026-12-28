@@ -173,7 +173,8 @@ export function AdminSlidesPage() {
     const { data, error: err } = await supabase
       .from('home_slides')
       .select('*')
-      .order('sort_order', { ascending: true });
+      .order('sort_order', { ascending: true })
+      .range(0, 999);
     if (err) {
       setError(err.message);
     } else {
@@ -239,22 +240,31 @@ export function AdminSlidesPage() {
     setStatusMsg('');
     setSaving(true);
     try {
-      const uploadedUrls = await Promise.all(
-        pendingImages.map((photo, idx) => uploadToSupabaseStorage(photo, idx))
-      );
+      // Upload in batches of 5 so 100+ photos upload reliably without browser/network timeouts
+      const uploadedUrls: string[] = [];
+      for (let i = 0; i < pendingImages.length; i += 5) {
+        const batch = pendingImages.slice(i, i + 5);
+        const urls = await Promise.all(
+          batch.map((photo, idx) => uploadToSupabaseStorage(photo, i + idx))
+        );
+        uploadedUrls.push(...urls);
+      }
 
-      const results = await Promise.all(
-        uploadedUrls.map((imgUrl) =>
-          supabase.rpc('admin_add_slide', {
-            p_admin_phone: effectivePhone,
-            p_image_url: imgUrl,
-            p_caption_en: caption.trim(),
-            p_caption_te: caption.trim(),
-          })
-        )
-      );
-      const firstErr = results.find((r) => r.error)?.error;
-      if (firstErr) throw new Error(firstErr.message);
+      for (let i = 0; i < uploadedUrls.length; i += 10) {
+        const urlBatch = uploadedUrls.slice(i, i + 10);
+        const results = await Promise.all(
+          urlBatch.map((imgUrl) =>
+            supabase.rpc('admin_add_slide', {
+              p_admin_phone: effectivePhone,
+              p_image_url: imgUrl,
+              p_caption_en: caption.trim(),
+              p_caption_te: caption.trim(),
+            })
+          )
+        );
+        const firstErr = results.find((r) => r.error)?.error;
+        if (firstErr) throw new Error(firstErr.message);
+      }
 
       pendingImages.forEach((p) => URL.revokeObjectURL(p.previewUrl));
       const uploadedCount = pendingImages.length;

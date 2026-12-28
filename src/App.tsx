@@ -88,9 +88,9 @@ function AppShell() {
   const isAdminRoute = pathname.startsWith('/admin') && pathname !== '/admin/login';
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip">
       {!isAdminRoute && <Navbar />}
-      <main className={`flex-1 ${!isAdminRoute ? 'pb-20 md:pb-0' : ''}`}>
+      <main className={`w-full min-w-0 flex-1 ${!isAdminRoute ? 'pb-16 md:pb-0' : ''}`}>
         <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Public Routes (0ms instant switch) */}

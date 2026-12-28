@@ -6,8 +6,8 @@ export function Footer() {
   const { lang, t } = useLanguage();
 
   return (
-    <footer className="mt-16 border-t border-stone-200 bg-fpo-green-dark text-stone-100">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+    <footer className="mt-8 w-full overflow-x-clip border-t border-stone-200 bg-fpo-green-dark text-stone-100 md:mt-16">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-7 sm:grid-cols-2 sm:gap-8 sm:px-6 md:py-10 lg:grid-cols-3">
         <div>
           <div className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-fpo-harvest text-stone-950">
@@ -60,7 +60,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-emerald-800/80 px-4 py-4 text-center text-xs text-emerald-200">
+      <div className="border-t border-emerald-800/80 px-4 pb-20 pt-4 text-center text-xs text-emerald-200 md:py-4">
         © {new Date().getFullYear()} {t.fpoName}.{' '}
         {lang === 'te'
           ? 'NABARD సహకారంతో ఏర్పాటు చేయడం జరిగింది.'
