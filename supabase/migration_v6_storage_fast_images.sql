@@ -39,3 +39,34 @@ BEGIN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.home_slides;
   END IF;
 END $$;
+
+-- 5. Server-verified Admin Slides list RPC (works across all devices regardless of RLS)
+CREATE OR REPLACE FUNCTION public.admin_get_slides(p_admin_phone text)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF NOT (
+    public.is_admin()
+    OR EXISTS (
+      SELECT 1 FROM public.authorized_admins
+      WHERE phone = trim(COALESCE(p_admin_phone, '')) AND is_active = true
+    )
+  ) THEN
+    RAISE EXCEPTION 'Unauthorized admin access';
+  END IF;
+
+  RETURN COALESCE(
+    (
+      SELECT jsonb_agg(to_jsonb(s) ORDER BY s.sort_order ASC, s.created_at ASC)
+      FROM public.home_slides s
+    ),
+    '[]'::jsonb
+  );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.admin_get_slides(text) TO anon, authenticated;

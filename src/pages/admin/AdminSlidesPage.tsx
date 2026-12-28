@@ -19,7 +19,7 @@ function compressImageToWebP(file: File): Promise<CompressedPhoto> {
       const img = new Image();
       img.onerror = () => reject(new Error('Invalid image file'));
       img.onload = () => {
-        const maxW = 960;
+        const maxW = 720;
         const scale = img.width > maxW ? maxW / img.width : 1;
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
@@ -40,12 +40,21 @@ function compressImageToWebP(file: File): Promise<CompressedPhoto> {
             resolve({ blob, previewUrl });
           },
           'image/webp',
-          0.78
+          0.72
         );
       };
       img.src = String(reader.result);
     };
     reader.readAsDataURL(file);
+  });
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = () => reject(new Error('Failed to convert image'));
+    r.onload = () => resolve(String(r.result));
+    r.readAsDataURL(blob);
   });
 }
 
@@ -150,6 +159,17 @@ export function AdminSlidesPage() {
   const effectivePhone = adminPhone || profile?.phone || '';
 
   const load = async () => {
+    const { data: rpcData, error: rpcErr } = await supabase.rpc('admin_get_slides', {
+      p_admin_phone: effectivePhone,
+    });
+    if (!rpcErr && Array.isArray(rpcData)) {
+      const rows = rpcData as HomeSlide[];
+      setSlides(rows);
+      setInstantHomeSlides(rows.filter((s) => s.is_active));
+      setLoadingSlides(false);
+      return;
+    }
+
     const { data, error: err } = await supabase
       .from('home_slides')
       .select('*')
@@ -199,18 +219,14 @@ export function AdminSlidesPage() {
         upsert: false,
       });
 
-    if (uploadErr) {
-      if (uploadErr.message.toLowerCase().includes('bucket') || uploadErr.message.toLowerCase().includes('not found')) {
-        throw new Error(
-          'Storage bucket "fpo-images" not found. Please run supabase/migration_v6_storage_fast_images.sql in Supabase SQL Editor first.'
-        );
-      }
-      throw new Error(uploadErr.message);
+    if (!uploadErr) {
+      const { data: pub } = supabase.storage.from('fpo-images').getPublicUrl(filePath);
+      if (pub?.publicUrl) return pub.publicUrl;
     }
 
-    const { data: pub } = supabase.storage.from('fpo-images').getPublicUrl(filePath);
-    if (!pub?.publicUrl) throw new Error('Failed to get public URL from Supabase Storage');
-    return pub.publicUrl;
+    // If 'fpo-images' storage bucket isn't created yet, store compact WebP directly in Supabase home_slides DB
+    // so every device immediately receives it via Supabase DB.
+    return blobToDataUrl(photo.blob);
   };
 
   const handleAddSlide = async (e: React.FormEvent) => {
