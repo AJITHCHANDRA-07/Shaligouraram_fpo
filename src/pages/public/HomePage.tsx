@@ -488,12 +488,12 @@ export function HomePage() {
       <section className="home-reveal space-y-5">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-stone-900">
-            {lang === 'te' ? 'మేము చేసిన పనులు & మా ట్రాక్ రికార్డ్' : 'What We Have Done & Our Track Record'}
+            {lang === 'te' ? 'FPO పనులు & రైతుల సమావేశాలు' : 'FPO Work & Farmer Gatherings'}
           </h2>
           <p className="mt-1 text-sm text-stone-600">
             {lang === 'te'
-              ? 'శాలిగౌరారం FPO ద్వారా నిర్వహించిన కార్యక్రమాలు మరియు క్షేత్ర స్థాయి సేవలు'
-              : 'Programs, field operations, and initiatives organised by Shaligouraram FPO'}
+              ? 'శాలిగౌరారంలో మా కార్యక్రమాలు'
+              : 'Our work across Shaligouraram'}
           </p>
         </div>
 
