@@ -61,10 +61,10 @@ export function Footer() {
       </div>
 
       <div className="border-t border-emerald-800/80 px-4 pb-20 pt-4 text-center text-xs text-emerald-200 md:py-4">
-        © {new Date().getFullYear()} {t.fpoName}.{' '}
+        © 2018 ➔ {Math.max(2027, new Date().getFullYear() + 1)} ∞ {t.fpoName}.{' '}
         {lang === 'te'
-          ? 'NABARD సహకారంతో ఏర్పాటు చేయడం జరిగింది.'
-          : 'Established with the support of NABARD.'}
+          ? 'NABARD సహకారంతో ఏర్పాటు చేయడం జరిగింది • ఆధునిక అగ్రి-టెక్నాలజీతో రైతుల అభ్యున్నతి వైపు నిరంతర ప్రయాణం.'
+          : 'Established with the support of NABARD • Moving forward with modern Agri-Technology.'}
       </div>
     </footer>
   );

@@ -68,9 +68,17 @@ export function getInstantHomeSlides(): HomeSlide[] {
 
 export function setInstantHomeSlides(rows: HomeSlide[]) {
   cachedSlides = rows;
-  // Only cache lightweight URL rows in localStorage (skip giant base64 strings so mobile quota never overflows)
-  const lightweight = rows.filter((r) => !r.image_url.startsWith('data:'));
-  writeLocal('sg_cache_slides', lightweight);
+  // Cache all slides in localStorage for 0ms instant render on reload; if >5MB quota, keep first 15 slides
+  try {
+    localStorage.setItem('sg_cache_slides', JSON.stringify(rows));
+  } catch {
+    try {
+      localStorage.setItem('sg_cache_slides', JSON.stringify(rows.slice(0, 15)));
+    } catch {
+      const lightweight = rows.filter((r) => !r.image_url.startsWith('data:'));
+      writeLocal('sg_cache_slides', lightweight);
+    }
+  }
   preloadImages(rows.map((s) => s.image_url));
 }
 

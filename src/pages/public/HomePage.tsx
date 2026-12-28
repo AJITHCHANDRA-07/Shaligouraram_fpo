@@ -521,7 +521,10 @@ export function HomePage() {
             }
             style={
               slides.length >= 2
-                ? { animationPlayState: marqueePaused ? 'paused' : 'running' }
+                ? {
+                    animationPlayState: marqueePaused ? 'paused' : 'running',
+                    animationDuration: `${Math.max(40, slides.length * 6)}s`,
+                  }
                 : undefined
             }
           >

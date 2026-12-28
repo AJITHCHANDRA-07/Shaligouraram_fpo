@@ -67,7 +67,7 @@
 .animate-train-marquee {
   display: flex;
   width: max-content;
-  animation: train-marquee-ltr 26s linear infinite;
+  animation: train-marquee-ltr 55s linear infinite;
   will-change: transform;
 }
 
