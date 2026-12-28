@@ -3,7 +3,7 @@ import { Check, ImagePlus, Mic, MicOff, Pencil, Trash2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../hooks/useAuth';
 import { useLanguage } from '../../lib/i18n';
-import { clearSlidesCache, getInstantHomeSlides, setInstantHomeSlides } from '../../lib/dataApi';
+import { clearSlidesCache, setInstantHomeSlides } from '../../lib/dataApi';
 import type { HomeSlide } from '../../types/database';
 
 interface CompressedPhoto {
@@ -49,19 +49,11 @@ function compressImageToWebP(file: File): Promise<CompressedPhoto> {
   });
 }
 
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onerror = () => reject(new Error('Failed to convert blob'));
-    r.onload = () => resolve(String(r.result));
-    r.readAsDataURL(blob);
-  });
-}
-
 export function AdminSlidesPage() {
   const { adminPhone, profile } = useAuth();
   const { bi } = useLanguage();
-  const [slides, setSlides] = useState<HomeSlide[]>(() => getInstantHomeSlides());
+  const [slides, setSlides] = useState<HomeSlide[]>([]);
+  const [loadingSlides, setLoadingSlides] = useState(true);
   const [pendingImages, setPendingImages] = useState<CompressedPhoto[]>([]);
   const [caption, setCaption] = useState('');
   const [saving, setSaving] = useState(false);
@@ -169,10 +161,20 @@ export function AdminSlidesPage() {
       setSlides(rows);
       setInstantHomeSlides(rows.filter((s) => s.is_active));
     }
+    setLoadingSlides(false);
   };
 
   useEffect(() => {
     load();
+    const channel = supabase
+      .channel('admin-live-slides')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'home_slides' }, () => {
+        void load();
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
   }, []);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -197,13 +199,18 @@ export function AdminSlidesPage() {
         upsert: false,
       });
 
-    if (!uploadErr) {
-      const { data: pub } = supabase.storage.from('fpo-images').getPublicUrl(filePath);
-      if (pub?.publicUrl) return pub.publicUrl;
+    if (uploadErr) {
+      if (uploadErr.message.toLowerCase().includes('bucket') || uploadErr.message.toLowerCase().includes('not found')) {
+        throw new Error(
+          'Storage bucket "fpo-images" not found. Please run supabase/migration_v6_storage_fast_images.sql in Supabase SQL Editor first.'
+        );
+      }
+      throw new Error(uploadErr.message);
     }
 
-    // Fallback only if storage bucket 'fpo-images' hasn't been created via migration_v6 yet
-    return blobToDataUrl(photo.blob);
+    const { data: pub } = supabase.storage.from('fpo-images').getPublicUrl(filePath);
+    if (!pub?.publicUrl) throw new Error('Failed to get public URL from Supabase Storage');
+    return pub.publicUrl;
   };
 
   const handleAddSlide = async (e: React.FormEvent) => {
@@ -263,14 +270,17 @@ export function AdminSlidesPage() {
       setError(err.message);
       return;
     }
+    const remaining = slides.filter((s) => s.id !== slideId);
+    setSlides(remaining);
+    setInstantHomeSlides(remaining.filter((s) => s.is_active));
+    clearSlidesCache();
     if (target?.image_url?.includes('/fpo-images/')) {
       const objectPath = target.image_url.split('/fpo-images/')[1];
       if (objectPath) {
         await supabase.storage.from('fpo-images').remove([objectPath]);
       }
     }
-    clearSlidesCache();
-    load();
+    await load();
   };
 
   const startEdit = (s: HomeSlide) => {
@@ -437,6 +447,11 @@ export function AdminSlidesPage() {
         </button>
       </form>
 
+      {loadingSlides ? (
+        <div className="py-8 text-center text-sm font-medium text-[#3F493F]">
+          Loading slides from Supabase...
+        </div>
+      ) : (
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {slides.map((s) => {
           const isEditing = editingSlideId === s.id;
@@ -507,6 +522,7 @@ export function AdminSlidesPage() {
           );
         })}
       </div>
+      )}
     </div>
   );
 }

@@ -28,3 +28,14 @@ FOR INSERT WITH CHECK (bucket_id = 'fpo-images');
 DROP POLICY IF EXISTS "fpo_images_delete" ON storage.objects;
 CREATE POLICY "fpo_images_delete" ON storage.objects
 FOR DELETE USING (bucket_id = 'fpo-images');
+
+-- 4. Enable Realtime sync on home_slides so adds/edits/deletes sync across all devices immediately
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables
+    WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'home_slides'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.home_slides;
+  END IF;
+END $$;

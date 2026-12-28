@@ -68,7 +68,9 @@ export function getInstantHomeSlides(): HomeSlide[] {
 
 export function setInstantHomeSlides(rows: HomeSlide[]) {
   cachedSlides = rows;
-  writeLocal('sg_cache_slides', rows);
+  // Only cache lightweight URL rows in localStorage (skip giant base64 strings so mobile quota never overflows)
+  const lightweight = rows.filter((r) => !r.image_url.startsWith('data:'));
+  writeLocal('sg_cache_slides', lightweight);
   preloadImages(rows.map((s) => s.image_url));
 }
 
@@ -118,7 +120,9 @@ export async function fetchHomeSlides(): Promise<HomeSlide[]> {
     .select('*')
     .eq('is_active', true)
     .order('sort_order', { ascending: true });
-  if (error || !Array.isArray(data)) return getInstantHomeSlides();
+  if (error || !Array.isArray(data)) {
+    return cachedSlides ?? [];
+  }
   const rows = data as HomeSlide[];
   setInstantHomeSlides(rows);
   return rows;
