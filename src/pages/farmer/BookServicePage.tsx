@@ -241,7 +241,7 @@ export function BookServicePage() {
   const minDate = new Date().toISOString().split('T')[0];
 
   return (
-    <div className="mx-auto max-w-2xl rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+    <div className="mx-auto max-w-2xl rounded-2xl border border-stone-200 bg-white p-4 shadow-sm md:p-8">
       <h1 className="text-2xl font-semibold text-fpo-green-dark sm:text-3xl">
         {t.farmerNav.book}
       </h1>
@@ -295,7 +295,7 @@ export function BookServicePage() {
             </span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2.5 md:gap-4">
             <div>
               <label htmlFor="book-phone" className="mb-1.5 block text-sm font-semibold text-stone-800">
                 {lang === 'te' ? 'మొబైల్ నంబర్ *' : 'Mobile Number *'}
@@ -353,7 +353,7 @@ export function BookServicePage() {
             </select>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2.5 md:gap-4">
             <div>
               <label htmlFor="book-date" className="mb-1.5 block text-sm font-semibold text-stone-800">
                 {lang === 'te' ? 'తేదీ ఎంచుకోండి *' : 'Select Date *'}

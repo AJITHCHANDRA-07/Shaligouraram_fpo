@@ -58,7 +58,7 @@ function AppShell() {
   return (
     <div className="flex min-h-screen flex-col">
       {!isAdminRoute && <Navbar />}
-      <main className="flex-1">
+      <main className={`flex-1 ${!isAdminRoute ? 'pb-20 md:pb-0' : ''}`}>
         <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Public Routes (0ms instant switch) */}

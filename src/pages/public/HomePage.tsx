@@ -146,33 +146,33 @@ export function HomePage() {
   ];
 
   return (
-    <div ref={rootRef} className="mx-auto max-w-7xl space-y-12 px-4 py-6 sm:px-6 sm:py-10">
-      {/* Apple-HIG + Unslop Hero: Quiet white frame, 1 primary + 1 secondary action, HD visual centerpiece */}
-      <section className="rounded-3xl border border-stone-200/80 bg-white p-6 sm:p-10 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
-        <div className="home-reveal space-y-5 lg:col-span-6">
-          <p className="text-sm font-medium text-fpo-green-dark">{t.hero.badge}</p>
+    <div ref={rootRef} className="mx-auto max-w-7xl space-y-6 px-3.5 py-4 md:space-y-12 md:px-6 md:py-10">
+      {/* Apple-HIG + Unslop Hero: Compact single-screen mobile fit, laptop/PC untouched */}
+      <section className="rounded-2xl border border-stone-200/80 bg-white p-4 md:rounded-3xl md:p-10 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div className="home-reveal space-y-3 md:space-y-5 lg:col-span-6">
+          <p className="text-xs font-medium text-fpo-green-dark md:text-sm">{t.hero.badge}</p>
 
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-stone-900 sm:text-5xl">
+          <h1 className="text-2xl font-semibold leading-tight tracking-tight text-stone-900 md:text-5xl">
             {t.hero.title}
           </h1>
 
-          <p className="max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
+          <p className="max-w-xl text-sm leading-relaxed text-stone-600 md:text-lg">
             {t.hero.subtitle}
           </p>
 
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row">
-            <Link to="/services" className="btn-primary">
-              <CalendarCheck className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
-              {t.hero.ctaBook}
+          <div className="grid grid-cols-2 gap-2.5 pt-1 md:flex md:flex-row md:gap-3">
+            <Link to="/services" className="btn-primary px-3 text-xs md:px-5 md:text-sm">
+              <CalendarCheck className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="truncate">{t.hero.ctaBook}</span>
             </Link>
-            <Link to="/services" className="btn-secondary">
-              {t.hero.ctaServices}
-              <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            <Link to="/services" className="btn-secondary px-3 text-xs md:px-5 md:text-sm">
+              <span className="truncate">{t.hero.ctaServices}</span>
+              <ArrowRight className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
         </div>
 
-        <div className="home-reveal mt-8 space-y-3 lg:col-span-6 lg:mt-0">
+        <div className="home-reveal mt-4 space-y-2 md:mt-8 md:space-y-3 lg:col-span-6 lg:mt-0">
           {canRender3D && (
             <div className="flex justify-end gap-2">
               <button

@@ -243,23 +243,23 @@ export function AdminBookingsPage() {
           </div>
         </div>
 
-        {/* 3 Core Dynamic Stat Cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-[#BECABC]/60 bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex items-center justify-between">
+        {/* 3 Core Dynamic Stat Cards (Compact 3-col strip on mobile, spacious on desktop) */}
+        <div className="grid grid-cols-3 gap-2 md:gap-6">
+          <article className="flex flex-col justify-between gap-2 rounded-2xl border border-[#BECABC]/60 bg-white p-3 shadow-sm md:gap-4 md:p-6">
+            <div className="flex items-start justify-between gap-1">
               <div>
-                <span className="text-xs font-semibold text-[#3F493F]">Booked</span>
-                <h2 className="text-lg font-bold text-[#1B1C1A]">
+                <span className="hidden text-xs font-semibold text-[#3F493F] md:inline">Booked</span>
+                <h2 className="text-xs font-bold leading-tight text-[#1B1C1A] md:text-lg">
                   {lang === 'te' ? 'బుక్ అయినవి' : 'Booked'}
                 </h2>
               </div>
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#E9F4E6] text-[#005F2C]">
+              <span className="hidden h-11 w-11 items-center justify-center rounded-xl bg-[#E9F4E6] text-[#005F2C] md:inline-flex">
                 <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </span>
             </div>
-            <div className="flex items-baseline justify-between">
-              <p className="tabular-nums text-4xl font-bold text-[#1B1C1A]">{summary.booked}</p>
-              <span className="tabular-nums rounded-full bg-[#E9F4E6] px-2.5 py-1 text-xs font-medium text-[#005F2C]">
+            <div className="flex flex-col items-start gap-1 md:flex-row md:items-baseline md:justify-between">
+              <p className="tabular-nums text-2xl font-bold text-[#1B1C1A] md:text-4xl">{summary.booked}</p>
+              <span className="tabular-nums rounded-full bg-[#E9F4E6] px-2 py-0.5 text-[10px] font-medium text-[#005F2C] md:px-2.5 md:py-1 md:text-xs">
                 {range === 'date'
                   ? `${summary.focusIso}: ${summary.bookedToday}`
                   : lang === 'te'
@@ -269,31 +269,31 @@ export function AdminBookingsPage() {
             </div>
           </article>
 
-          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-[#BECABC]/60 bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex items-center justify-between">
+          <article className="flex flex-col justify-between gap-2 rounded-2xl border border-[#BECABC]/60 bg-white p-3 shadow-sm md:gap-4 md:p-6">
+            <div className="flex items-start justify-between gap-1">
               <div>
-                <span className="text-xs font-semibold text-[#3F493F]">Active &amp; Running</span>
-                <h2 className="text-lg font-bold text-[#1B1C1A]">
+                <span className="hidden text-xs font-semibold text-[#3F493F] md:inline">Active &amp; Running</span>
+                <h2 className="text-xs font-bold leading-tight text-[#1B1C1A] md:text-lg">
                   {lang === 'te' ? 'యాక్టివ్ & రన్నింగ్' : 'Active & Running'}
                 </h2>
               </div>
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#E9F4E6] text-[#167A3E]">
+              <span className="hidden h-11 w-11 items-center justify-center rounded-xl bg-[#E9F4E6] text-[#167A3E] md:inline-flex">
                 <PlayCircle className="h-6 w-6" aria-hidden="true" />
               </span>
             </div>
-            <div className="flex items-baseline justify-between">
-              <p className="tabular-nums text-4xl font-bold text-[#005F2C]">{summary.active}</p>
-              <span className="tabular-nums rounded-full bg-[#E9F4E6] px-2.5 py-1 text-xs font-medium text-[#005F2C]">
-                {lang === 'te' ? `ప్రస్తుతం ఫీల్డ్‌లో: ${summary.activeNow}` : `In Field: ${summary.activeNow}`}
+            <div className="flex flex-col items-start gap-1 md:flex-row md:items-baseline md:justify-between">
+              <p className="tabular-nums text-2xl font-bold text-[#005F2C] md:text-4xl">{summary.active}</p>
+              <span className="tabular-nums rounded-full bg-[#E9F4E6] px-2 py-0.5 text-[10px] font-medium text-[#005F2C] md:px-2.5 md:py-1 md:text-xs">
+                {lang === 'te' ? `ఫీల్డ్‌లో: ${summary.activeNow}` : `In Field: ${summary.activeNow}`}
               </span>
             </div>
           </article>
 
-          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-[#BECABC]/60 bg-white p-5 shadow-sm sm:col-span-2 sm:p-6 lg:col-span-1">
-            <div className="flex items-center justify-between">
+          <article className="flex flex-col justify-between gap-2 rounded-2xl border border-[#BECABC]/60 bg-white p-3 shadow-sm md:gap-4 md:p-6">
+            <div className="flex items-start justify-between gap-1">
               <div>
-                <span className="text-xs font-semibold text-[#3F493F]">Pre-booked</span>
-                <h2 className="text-lg font-bold text-[#1B1C1A]">
+                <span className="hidden text-xs font-semibold text-[#3F493F] md:inline">Pre-booked</span>
+                <h2 className="text-xs font-bold leading-tight text-[#1B1C1A] md:text-lg">
                   {lang === 'te' ? 'ప్రీ-బుక్డ్' : 'Pre-booked'}
                 </h2>
               </div>
@@ -302,14 +302,14 @@ export function AdminBookingsPage() {
                 onClick={openDatePicker}
                 title={lang === 'te' ? 'తేదీ ఎంచుకోండి' : 'Pick a date'}
                 aria-label={lang === 'te' ? 'తేదీ ఎంచుకోండి' : 'Pick a date'}
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md bg-[#FFEEDE] text-[#855300] transition-colors hover:bg-[#fbdcb8] active:scale-95"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-[#FFEEDE] text-[#855300] transition-colors hover:bg-[#fbdcb8] active:scale-95 md:h-11 md:w-11 md:rounded-md"
               >
-                <Calendar className="h-6 w-6" aria-hidden="true" />
+                <Calendar className="h-4 w-4 md:h-6 md:w-6" aria-hidden="true" />
               </button>
             </div>
-            <div className="flex items-baseline justify-between">
-              <p className="tabular-nums text-4xl font-bold text-[#855300]">{summary.prebooked}</p>
-              <span className="tabular-nums rounded-full bg-[#FFEEDE] px-2.5 py-1 text-xs font-medium text-[#855300]">
+            <div className="flex flex-col items-start gap-1 md:flex-row md:items-baseline md:justify-between">
+              <p className="tabular-nums text-2xl font-bold text-[#855300] md:text-4xl">{summary.prebooked}</p>
+              <span className="tabular-nums rounded-full bg-[#FFEEDE] px-2 py-0.5 text-[10px] font-medium text-[#855300] md:px-2.5 md:py-1 md:text-xs">
                 {lang === 'te' ? `రేపటికి: ${summary.prebookedTomorrow}` : `Tomorrow: ${summary.prebookedTomorrow}`}
               </span>
             </div>

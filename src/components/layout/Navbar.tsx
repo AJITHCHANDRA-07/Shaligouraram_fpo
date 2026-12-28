@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
+  CalendarCheck,
+  Home,
   Languages,
   LogIn,
   LogOut,
   Menu,
+  MessageSquare,
   ShieldCheck,
   Sprout,
+  Tractor,
   Truck,
   User,
   X,
@@ -36,7 +40,21 @@ export function Navbar() {
     navigate('/');
   };
 
+  const mobileTabs = [
+    { to: '/', label: lang === 'te' ? 'హోమ్' : 'Home', icon: Home, end: true },
+    { to: '/services', label: lang === 'te' ? 'సేవలు' : 'Services', icon: Tractor, end: false },
+    { to: '/book', label: lang === 'te' ? 'బుక్' : 'Book', icon: CalendarCheck, end: false },
+    { to: '/enquiry', label: lang === 'te' ? 'విచారణ' : 'Enquiry', icon: MessageSquare, end: false },
+    {
+      to: user ? (isAdmin ? '/admin' : isDealer ? '/dealer' : '/farmer/dashboard') : '/login',
+      label: user ? (lang === 'te' ? 'ఖాతా' : 'Account') : lang === 'te' ? 'లాగిన్' : 'Login',
+      icon: user ? User : LogIn,
+      end: false,
+    },
+  ];
+
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
@@ -199,5 +217,31 @@ export function Navbar() {
         </div>
       )}
     </header>
+
+    {/* Mobile-Only Apple HIG Bottom Tab Bar (Laptop/PC untouched) */}
+    <nav
+      aria-label="Mobile quick tabs"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-stone-200/90 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+    >
+      {mobileTabs.map((tab) => {
+        const Icon = tab.icon;
+        return (
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            end={tab.end}
+            className={({ isActive }) =>
+              `flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-semibold transition-colors ${
+                isActive ? 'text-[#167A3E]' : 'text-stone-600'
+              }`
+            }
+          >
+            <Icon className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
+            <span className="truncate">{tab.label}</span>
+          </NavLink>
+        );
+      })}
+    </nav>
+    </>
   );
 }
