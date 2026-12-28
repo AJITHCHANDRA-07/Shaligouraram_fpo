@@ -1,11 +1,9 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Box,
   CalendarCheck,
   FlaskConical,
-  Image as ImageIcon,
   MessageCircle,
   Minus,
   Plane,
@@ -23,15 +21,12 @@ import { useDeviceCapability } from '../../hooks/useDeviceCapability';
 import { HeroFallback } from '../../components/home/HeroFallback';
 import type { HomeSlide, Notice, Service } from '../../types/database';
 
-const CropField3D = lazy(() => import('../../components/home/CropField3D'));
-
 export function HomePage() {
   const { lang, t, bi } = useLanguage();
-  const { canRender3D, prefersReducedMotion } = useDeviceCapability();
+  const { prefersReducedMotion } = useDeviceCapability();
   const [services, setServices] = useState<Service[]>(() => PLACEHOLDER_SERVICES.slice(0, 6));
   const [slides, setSlides] = useState<HomeSlide[]>(() => PLACEHOLDER_SLIDES);
   const [notices, setNotices] = useState<Notice[]>(() => PLACEHOLDER_NOTICES.slice(0, 2));
-  const [heroMode, setHeroMode] = useState<'photo' | '3d'>('photo');
   const [estServiceId, setEstServiceId] = useState(() => PLACEHOLDER_SERVICES[0]?.id || '');
   const [estQty, setEstQty] = useState(2);
   const [seasonTab, setSeasonTab] = useState<'kharif' | 'rabi'>('kharif');
@@ -173,42 +168,7 @@ export function HomePage() {
         </div>
 
         <div className="home-reveal mt-4 space-y-2 md:mt-8 md:space-y-3 lg:col-span-6 lg:mt-0">
-          {canRender3D && (
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setHeroMode('photo')}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
-                  heroMode === 'photo'
-                    ? 'bg-stone-900 text-white'
-                    : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
-                }`}
-              >
-                <ImageIcon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                {lang === 'te' ? 'HD వరి పొలం' : 'HD Paddy Field'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setHeroMode('3d')}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
-                  heroMode === '3d'
-                    ? 'bg-stone-900 text-white'
-                    : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
-                }`}
-              >
-                <Box className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                {lang === 'te' ? '3D పంట వీక్షణ' : 'Interactive 3D Field'}
-              </button>
-            </div>
-          )}
-
-          {heroMode === '3d' && canRender3D ? (
-            <Suspense fallback={<HeroFallback />}>
-              <CropField3D />
-            </Suspense>
-          ) : (
-            <HeroFallback />
-          )}
+          <HeroFallback />
         </div>
       </section>
 
