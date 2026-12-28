@@ -5,7 +5,7 @@ import { AuthProvider } from './hooks/useAuth';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
-import { fetchNotices, fetchProductsCrops, fetchServices, fetchStories } from './lib/dataApi';
+import { fetchHomeSlides, fetchNotices, fetchProductsCrops, fetchServices, fetchStories } from './lib/dataApi';
 
 // Eagerly load all public pages, Booking, and Login so header navigation renders in < 10ms
 import { HomePage } from './pages/public/HomePage';
@@ -33,6 +33,38 @@ const ProfilePage = lazy(() => import('./pages/farmer/ProfilePage').then((m) => 
 const DealerDashboardPage = lazy(() =>
   import('./pages/dealer/DealerDashboardPage').then((m) => ({ default: m.DealerDashboardPage }))
 );
+
+function GlobalSmoothScroll() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let cancelled = false;
+    let rafId = 0;
+    let lenisInstance: { destroy: () => void; raf: (t: number) => void } | null = null;
+
+    import('lenis').then((lenisMod) => {
+      if (cancelled) return;
+      const Lenis = lenisMod.default;
+      const lenis = new Lenis({
+        lerp: 0.09,
+        smoothWheel: true,
+        wheelMultiplier: 1,
+      });
+      lenisInstance = lenis;
+      const raf = (time: number) => {
+        lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    });
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      lenisInstance?.destroy();
+    };
+  }, []);
+  return null;
+}
 
 function ScrollToTop() {
   const { pathname, search } = useLocation();
@@ -132,13 +164,14 @@ function AppShell() {
 export function App() {
   // Warm public data cache immediately in background so all header tabs render instantaneously
   useEffect(() => {
-    void Promise.all([fetchServices(), fetchProductsCrops(), fetchStories(), fetchNotices()]);
+    void Promise.all([fetchHomeSlides(), fetchServices(), fetchProductsCrops(), fetchStories(), fetchNotices()]);
   }, []);
 
   return (
     <LanguageProvider>
       <AuthProvider>
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <GlobalSmoothScroll />
           <ScrollToTop />
           <AppShell />
         </BrowserRouter>

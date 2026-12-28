@@ -15,23 +15,40 @@ import {
   Truck,
 } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
-import { fetchHomeSlides, fetchNotices, fetchServices } from '../../lib/dataApi';
-import { PLACEHOLDER_NOTICES, PLACEHOLDER_SERVICES, PLACEHOLDER_SLIDES } from '../../data/placeholders';
+import { fetchHomeSlides, fetchNotices, fetchServices, getInstantHomeSlides } from '../../lib/dataApi';
+import { PLACEHOLDER_NOTICES, PLACEHOLDER_SERVICES } from '../../data/placeholders';
 import { useDeviceCapability } from '../../hooks/useDeviceCapability';
 import { HeroFallback } from '../../components/home/HeroFallback';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import type { HomeSlide, Notice, Service } from '../../types/database';
 
 export function HomePage() {
   const { lang, t, bi } = useLanguage();
   const { prefersReducedMotion } = useDeviceCapability();
   const [services, setServices] = useState<Service[]>(() => PLACEHOLDER_SERVICES.slice(0, 6));
-  const [slides, setSlides] = useState<HomeSlide[]>(() => PLACEHOLDER_SLIDES);
+  const [slides, setSlides] = useState<HomeSlide[]>(() => getInstantHomeSlides());
   const [notices, setNotices] = useState<Notice[]>(() => PLACEHOLDER_NOTICES.slice(0, 2));
   const [estServiceId, setEstServiceId] = useState(() => PLACEHOLDER_SERVICES[0]?.id || '');
   const [estQty, setEstQty] = useState(2);
   const [seasonTab, setSeasonTab] = useState<'kharif' | 'rabi'>('kharif');
   const [galleryIdx, setGalleryIdx] = useState(0);
+  const [marqueePaused, setMarqueePaused] = useState(false);
+  const marqueeTrackRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+
+  const pauseMarquee = () => {
+    if (marqueeTrackRef.current) {
+      marqueeTrackRef.current.style.animationPlayState = 'paused';
+    }
+    setMarqueePaused(true);
+  };
+
+  const resumeMarquee = () => {
+    if (marqueeTrackRef.current) {
+      marqueeTrackRef.current.style.animationPlayState = 'running';
+    }
+    setMarqueePaused(false);
+  };
 
   useEffect(() => {
     Promise.all([fetchServices(), fetchNotices(), fetchHomeSlides()]).then(
@@ -39,38 +56,34 @@ export function HomePage() {
         setServices(svcList.slice(0, 6));
         if (svcList[0]) setEstServiceId(svcList[0].id);
         setNotices(noticeList.slice(0, 2));
-        if (slideList.length > 0) setSlides(slideList);
+        setSlides(slideList);
       }
     );
+
+    if (!isSupabaseConfigured) return;
+    const channel = supabase
+      .channel('home-live-slides')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'home_slides' }, () => {
+        void fetchHomeSlides().then((fresh) => setSlides(fresh));
+      })
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
   }, []);
 
   useEffect(() => {
     if (prefersReducedMotion || !rootRef.current) return;
 
     let cancelled = false;
-    let rafId = 0;
-    let lenisInstance: { destroy: () => void } | null = null;
     let gsapCtx: { revert: () => void } | null = null;
 
-    Promise.all([
-      import('gsap'),
-      import('gsap/ScrollTrigger'),
-      import('lenis'),
-    ]).then(([gsapMod, stMod, lenisMod]) => {
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([gsapMod, stMod]) => {
       if (cancelled || !rootRef.current) return;
       const gsap = gsapMod.default;
       const { ScrollTrigger } = stMod;
-      const Lenis = lenisMod.default;
       gsap.registerPlugin(ScrollTrigger);
-
-      const lenis = new Lenis({ duration: 0.9, smoothWheel: true });
-      lenisInstance = lenis;
-      const raf = (time: number) => {
-        lenis.raf(time);
-        rafId = requestAnimationFrame(raf);
-      };
-      rafId = requestAnimationFrame(raf);
-      lenis.on('scroll', ScrollTrigger.update);
 
       gsapCtx = gsap.context(() => {
         gsap.from('.home-reveal', {
@@ -85,8 +98,6 @@ export function HomePage() {
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(rafId);
-      lenisInstance?.destroy();
       gsapCtx?.revert();
     };
   }, [prefersReducedMotion]);
@@ -141,7 +152,7 @@ export function HomePage() {
   ];
 
   return (
-    <div ref={rootRef} className="mx-auto max-w-7xl space-y-6 px-3.5 py-4 md:space-y-12 md:px-6 md:py-10">
+    <div ref={rootRef} className="mx-auto max-w-7xl space-y-6 overflow-x-hidden px-3.5 py-4 md:space-y-12 md:px-6 md:py-10">
       {/* Apple-HIG + Unslop Hero: Compact single-screen mobile fit, laptop/PC untouched */}
       <section className="rounded-2xl border border-stone-200/80 bg-white p-4 md:rounded-3xl md:p-10 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
         <div className="home-reveal space-y-3 md:space-y-5 lg:col-span-6">
@@ -285,7 +296,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-6 lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-4 md:p-6 lg:col-span-5">
           <div>
             <p className="text-xs font-medium text-fpo-green-dark">
               {lang === 'te' ? 'తక్షణ ధర అంచనా' : 'Interactive cost estimator'}
@@ -362,8 +373,8 @@ export function HomePage() {
       </section>
 
       {/* How the FPO + Dealer + WhatsApp Driver Flow Works */}
-      <section className="home-reveal rounded-2xl border border-stone-200/80 bg-white p-6 sm:p-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-stone-900">
+      <section className="home-reveal rounded-2xl border border-stone-200/80 bg-white p-4 md:p-8">
+        <h2 className="text-xl font-semibold tracking-tight text-stone-900 md:text-2xl">
           {lang === 'te' ? 'బుకింగ్ & డ్రైవర్ పంపిణీ విధానం' : 'How dispatch works'}
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -434,7 +445,7 @@ export function HomePage() {
               className="h-full w-full object-cover"
             />
           </div>
-          <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
+          <div className="flex flex-col justify-between p-4 md:p-8 lg:col-span-5">
             <div>
               <p className="text-xs font-medium text-fpo-green-dark">
                 {lang === 'te' ? 'క్షేత్ర స్థాయి సేవలు' : 'On-ground FPO operations'}
@@ -473,6 +484,7 @@ export function HomePage() {
       </section>
 
       {/* Kinetic Animated Slideshow — What We Have Done & Track Record */}
+      {slides.length > 0 && (
       <section className="home-reveal space-y-5">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-stone-900">
@@ -485,24 +497,43 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm">
-          <div className="animate-train-marquee gap-5">
+        <div
+          className="relative touch-pan-y select-none overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-sm md:p-5"
+          onTouchStart={pauseMarquee}
+          onTouchEnd={(e) => {
+            if (e.touches.length === 0) resumeMarquee();
+          }}
+          onTouchCancel={(e) => {
+            if (e.touches.length === 0) resumeMarquee();
+          }}
+          onMouseEnter={pauseMarquee}
+          onMouseLeave={resumeMarquee}
+          onMouseDown={pauseMarquee}
+          onMouseUp={resumeMarquee}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <div
+            ref={marqueeTrackRef}
+            className="animate-train-marquee gap-3.5 md:gap-5"
+            style={{ animationPlayState: marqueePaused ? 'paused' : 'running' }}
+          >
             {[...slides, ...slides].map((slide, idx) => (
               <div
                 key={`${slide.id}-${idx}`}
-                className="w-80 shrink-0 overflow-hidden rounded-2xl border border-stone-200 bg-fpo-cream sm:w-96"
+                className="w-[240px] shrink-0 overflow-hidden rounded-2xl border border-stone-200 bg-fpo-cream md:w-80 lg:w-96"
               >
-                <div className="h-52 w-full bg-stone-100 sm:h-56">
+                <div className="h-36 w-full bg-stone-100 md:h-52 lg:h-56">
                   <img
                     src={slide.image_url}
                     alt={bi(slide.caption_en, slide.caption_te) || 'FPO track record'}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
+                    draggable={false}
                     className="h-full w-full object-cover"
                   />
                 </div>
                 {(slide.caption_en || slide.caption_te) && (
-                  <p className="truncate px-4 py-3 text-sm font-semibold text-stone-900">
+                  <p className="line-clamp-2 px-3.5 py-2.5 text-xs font-semibold text-stone-900 md:px-4 md:py-3 md:text-sm">
                     {bi(slide.caption_en, slide.caption_te)}
                   </p>
                 )}
@@ -511,10 +542,11 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Latest Notices */}
       {notices.length > 0 && (
-        <section className="home-reveal rounded-2xl border border-stone-200/80 bg-white p-6">
+        <section className="home-reveal rounded-2xl border border-stone-200/80 bg-white p-4 md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-lg font-semibold text-stone-900">
               <ShieldCheck className="h-[18px] w-[18px] text-fpo-green" strokeWidth={1.75} aria-hidden="true" />

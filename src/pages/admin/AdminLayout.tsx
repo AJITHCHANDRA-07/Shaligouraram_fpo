@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { BarChart3, ImagePlus, Languages, LogOut, UserCheck } from 'lucide-react';
+import { BarChart3, ImagePlus, Languages, LogOut, Moon, Sun, UserCheck } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 import { useAuth } from '../../hooks/useAuth';
+import { useTheme } from '../../hooks/useTheme';
 import { supabase } from '../../lib/supabase';
 import {
   fetchHomeSlides,
@@ -13,6 +14,7 @@ import {
 
 export function AdminLayout() {
   const { lang, toggleLang } = useLanguage();
+  const { isDark, toggleTheme } = useTheme();
   const { signOut, adminPhone, profile } = useAuth();
   const navigate = useNavigate();
 
@@ -42,9 +44,9 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-[#1B1C1A]">
+    <div className="min-h-screen text-[#1B1C1A]">
       <div className="mx-auto max-w-[1280px] px-4 py-5 sm:px-6 sm:py-8">
-        <div className="mb-6 flex flex-col gap-3 border-b border-[#BECABC]/50 pb-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[#B7D7BF] bg-[#E3F2E6]/90 p-3 shadow-sm sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <nav
             aria-label="Admin sections"
             className="flex flex-wrap gap-2"
@@ -72,6 +74,20 @@ export function AdminLayout() {
           </nav>
 
           <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Night Mode'}
+              title={isDark ? 'Day Mode' : 'Night Mode'}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#BECABC]/70 bg-white px-3.5 text-[#1B1C1A] transition-colors hover:bg-[#F4F4F0]"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4 text-[#167A3E]" aria-hidden="true" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={toggleLang}

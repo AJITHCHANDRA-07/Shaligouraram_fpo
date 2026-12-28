@@ -56,7 +56,7 @@ export function ServiceCard({ service }: { service: Service }) {
             <img
               src={imageSrc}
               alt={bi(service.name_en, service.name_te)}
-              loading="lazy"
+              loading="eager"
               decoding="async"
               className="h-full w-full object-cover"
             />

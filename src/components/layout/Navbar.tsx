@@ -8,8 +8,10 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  Moon,
   ShieldCheck,
   Sprout,
+  Sun,
   Tractor,
   Truck,
   User,
@@ -17,9 +19,11 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 import { useAuth } from '../../hooks/useAuth';
+import { useTheme } from '../../hooks/useTheme';
 
 export function Navbar() {
   const { lang, toggleLang, t } = useLanguage();
+  const { isDark, toggleTheme } = useTheme();
   const { user, isAdmin, isDealer, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -55,7 +59,7 @@ export function Navbar() {
 
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#B7D7BF] bg-[#E3F2E6]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-fpo-green to-fpo-green-dark text-white shadow-sm">
@@ -81,8 +85,8 @@ export function Navbar() {
               className={({ isActive }) =>
                 `rounded-xl px-3 py-2 text-sm font-bold transition-colors ${
                   isActive
-                    ? 'bg-fpo-green-light text-fpo-green-dark'
-                    : 'text-stone-700 hover:bg-stone-100'
+                    ? 'bg-[#167A3E] text-white shadow-sm'
+                    : 'text-[#144527] hover:bg-[#D2EAD7]'
                 }`
               }
             >
@@ -92,6 +96,20 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Night Mode'}
+            title={isDark ? 'Day Mode' : 'Night Mode'}
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 bg-fpo-cream px-3 py-2 text-stone-900 hover:bg-stone-200"
+          >
+            {isDark ? (
+              <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4 text-[#167A3E]" aria-hidden="true" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={toggleLang}
@@ -221,7 +239,7 @@ export function Navbar() {
     {/* Mobile-Only Apple HIG Bottom Tab Bar (Laptop/PC untouched) */}
     <nav
       aria-label="Mobile quick tabs"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-stone-200/90 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#B7D7BF] bg-[#E9F5EB]/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
       {mobileTabs.map((tab) => {
         const Icon = tab.icon;

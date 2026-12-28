@@ -69,7 +69,7 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+    <div className="mx-auto max-w-2xl rounded-2xl border border-stone-200 bg-white p-4 shadow-sm md:rounded-3xl md:p-8">
       <h1 className="text-2xl font-extrabold text-fpo-green-dark">{t.farmerNav.profile}</h1>
       <p className="mt-1 text-sm text-stone-600">{profile?.phone}</p>
 

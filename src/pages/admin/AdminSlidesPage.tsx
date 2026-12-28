@@ -3,10 +3,15 @@ import { Check, ImagePlus, Mic, MicOff, Pencil, Trash2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../hooks/useAuth';
 import { useLanguage } from '../../lib/i18n';
-import { clearSlidesCache, getInstantHomeSlides } from '../../lib/dataApi';
+import { clearSlidesCache, getInstantHomeSlides, setInstantHomeSlides } from '../../lib/dataApi';
 import type { HomeSlide } from '../../types/database';
 
-function compressImageToDataUrl(file: File): Promise<string> {
+interface CompressedPhoto {
+  blob: Blob;
+  previewUrl: string;
+}
+
+function compressImageToWebP(file: File): Promise<CompressedPhoto> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Failed to read image'));
@@ -14,7 +19,7 @@ function compressImageToDataUrl(file: File): Promise<string> {
       const img = new Image();
       img.onerror = () => reject(new Error('Invalid image file'));
       img.onload = () => {
-        const maxW = 1200;
+        const maxW = 960;
         const scale = img.width > maxW ? maxW / img.width : 1;
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
@@ -25,7 +30,18 @@ function compressImageToDataUrl(file: File): Promise<string> {
           return;
         }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.78));
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error('Failed to compress image'));
+              return;
+            }
+            const previewUrl = URL.createObjectURL(blob);
+            resolve({ blob, previewUrl });
+          },
+          'image/webp',
+          0.78
+        );
       };
       img.src = String(reader.result);
     };
@@ -33,11 +49,20 @@ function compressImageToDataUrl(file: File): Promise<string> {
   });
 }
 
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = () => reject(new Error('Failed to convert blob'));
+    r.onload = () => resolve(String(r.result));
+    r.readAsDataURL(blob);
+  });
+}
+
 export function AdminSlidesPage() {
   const { adminPhone, profile } = useAuth();
   const { bi } = useLanguage();
   const [slides, setSlides] = useState<HomeSlide[]>(() => getInstantHomeSlides());
-  const [pendingImages, setPendingImages] = useState<string[]>([]);
+  const [pendingImages, setPendingImages] = useState<CompressedPhoto[]>([]);
   const [caption, setCaption] = useState('');
   const [saving, setSaving] = useState(false);
   const [editingSlideId, setEditingSlideId] = useState<string | null>(null);
@@ -137,8 +162,13 @@ export function AdminSlidesPage() {
       .from('home_slides')
       .select('*')
       .order('sort_order', { ascending: true });
-    if (err) setError(err.message);
-    else setSlides((data as HomeSlide[]) || []);
+    if (err) {
+      setError(err.message);
+    } else {
+      const rows = (data as HomeSlide[]) || [];
+      setSlides(rows);
+      setInstantHomeSlides(rows.filter((s) => s.is_active));
+    }
   };
 
   useEffect(() => {
@@ -150,11 +180,30 @@ export function AdminSlidesPage() {
     if (files.length === 0) return;
     setError('');
     try {
-      const compressed = await Promise.all(files.map((file) => compressImageToDataUrl(file)));
+      const compressed = await Promise.all(files.map((file) => compressImageToWebP(file)));
       setPendingImages((prev) => [...prev, ...compressed]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to process images');
     }
+  };
+
+  const uploadToSupabaseStorage = async (photo: CompressedPhoto, index: number): Promise<string> => {
+    const filePath = `slides/${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}.webp`;
+    const { error: uploadErr } = await supabase.storage
+      .from('fpo-images')
+      .upload(filePath, photo.blob, {
+        contentType: 'image/webp',
+        cacheControl: '31536000',
+        upsert: false,
+      });
+
+    if (!uploadErr) {
+      const { data: pub } = supabase.storage.from('fpo-images').getPublicUrl(filePath);
+      if (pub?.publicUrl) return pub.publicUrl;
+    }
+
+    // Fallback only if storage bucket 'fpo-images' hasn't been created via migration_v6 yet
+    return blobToDataUrl(photo.blob);
   };
 
   const handleAddSlide = async (e: React.FormEvent) => {
@@ -167,11 +216,15 @@ export function AdminSlidesPage() {
     setStatusMsg('');
     setSaving(true);
     try {
+      const uploadedUrls = await Promise.all(
+        pendingImages.map((photo, idx) => uploadToSupabaseStorage(photo, idx))
+      );
+
       const results = await Promise.all(
-        pendingImages.map((imgUrl) =>
+        uploadedUrls.map((imgUrl) =>
           supabase.rpc('admin_add_slide', {
             p_admin_phone: effectivePhone,
-            p_image_url: imgUrl.trim(),
+            p_image_url: imgUrl,
             p_caption_en: caption.trim(),
             p_caption_te: caption.trim(),
           })
@@ -180,6 +233,7 @@ export function AdminSlidesPage() {
       const firstErr = results.find((r) => r.error)?.error;
       if (firstErr) throw new Error(firstErr.message);
 
+      pendingImages.forEach((p) => URL.revokeObjectURL(p.previewUrl));
       const uploadedCount = pendingImages.length;
       clearSlidesCache();
       setPendingImages([]);
@@ -187,8 +241,8 @@ export function AdminSlidesPage() {
       if (fileInputRef.current) fileInputRef.current.value = '';
       setStatusMsg(
         uploadedCount === 1
-          ? '1 photo added and live on Homepage!'
-          : `${uploadedCount} photos added and live on Homepage!`
+          ? '1 photo uploaded to Supabase & live on Homepage!'
+          : `${uploadedCount} photos uploaded to Supabase & live on Homepage!`
       );
       await load();
     } catch (err) {
@@ -200,15 +254,23 @@ export function AdminSlidesPage() {
 
   const handleDelete = async (slideId: string) => {
     setError('');
+    const target = slides.find((s) => s.id === slideId);
     const { error: err } = await supabase.rpc('admin_delete_slide', {
       p_admin_phone: effectivePhone,
       p_slide_id: slideId,
     });
-    if (err) setError(err.message);
-    else {
-      clearSlidesCache();
-      load();
+    if (err) {
+      setError(err.message);
+      return;
     }
+    if (target?.image_url?.includes('/fpo-images/')) {
+      const objectPath = target.image_url.split('/fpo-images/')[1];
+      if (objectPath) {
+        await supabase.storage.from('fpo-images').remove([objectPath]);
+      }
+    }
+    clearSlidesCache();
+    load();
   };
 
   const startEdit = (s: HomeSlide) => {
@@ -297,12 +359,15 @@ export function AdminSlidesPage() {
                 {pendingImages.length} {pendingImages.length === 1 ? 'photo' : 'photos'} ready to upload
               </p>
               <div className="flex flex-wrap gap-2.5">
-                {pendingImages.map((src, idx) => (
-                  <div key={idx} className="relative h-16 w-24 overflow-hidden rounded-xl border border-[#BECABC]">
-                    <img src={src} alt={`Selected ${idx + 1}`} className="h-full w-full object-cover" />
+                {pendingImages.map((photo, idx) => (
+                  <div key={photo.previewUrl} className="relative h-16 w-24 overflow-hidden rounded-xl border border-[#BECABC]">
+                    <img src={photo.previewUrl} alt={`Selected ${idx + 1}`} className="h-full w-full object-cover" />
                     <button
                       type="button"
-                      onClick={() => setPendingImages((prev) => prev.filter((_, i) => i !== idx))}
+                      onClick={() => {
+                        URL.revokeObjectURL(photo.previewUrl);
+                        setPendingImages((prev) => prev.filter((_, i) => i !== idx));
+                      }}
                       aria-label={`Remove selected photo ${idx + 1}`}
                       className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-xs font-bold text-white hover:bg-red-600"
                     >

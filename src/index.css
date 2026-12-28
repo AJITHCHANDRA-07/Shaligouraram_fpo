@@ -5,6 +5,28 @@
 @layer base {
   html {
     font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100%;
+    background: linear-gradient(155deg, #eef7f0 0%, #f9f6ee 52%, #fff3e4 100%);
+    color: #1b1c1a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+    transition: transform 160ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+
+  button:active,
+  [role='button']:active {
+    transform: scale(0.985);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -46,8 +68,74 @@
   will-change: transform;
 }
 
-.animate-train-marquee:hover {
-  animation-play-state: paused;
+/* Night Mode (html.dark) across all surfaces, cards, inputs, and headers */
+html.dark body {
+  background: linear-gradient(155deg, #0d1611 0%, #121714 55%, #191612 100%);
+  color: #e6ece7;
+}
+
+html.dark header {
+  background-color: rgba(16, 36, 24, 0.94) !important;
+  border-color: #274a35 !important;
+}
+
+html.dark nav[aria-label='Mobile quick tabs'] {
+  background-color: rgba(16, 36, 24, 0.96) !important;
+  border-color: #274a35 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: #18211c !important;
+  color: #e6ece7;
+}
+
+html.dark .bg-fpo-cream,
+html.dark .bg-\[\#FAF9F5\],
+html.dark .bg-\[\#F4F4F0\] {
+  background-color: #1f2a24 !important;
+}
+
+html.dark .bg-\[\#E3F2E6\]\/90 {
+  background-color: rgba(18, 40, 27, 0.94) !important;
+  border-color: #274a35 !important;
+}
+
+html.dark .text-stone-900,
+html.dark .text-\[\#1B1C1A\],
+html.dark .text-\[\#144527\] {
+  color: #eef4ef !important;
+}
+
+html.dark .text-stone-800,
+html.dark .text-stone-700,
+html.dark .text-stone-600,
+html.dark .text-\[\#3F493F\] {
+  color: #b7c6bc !important;
+}
+
+html.dark .text-fpo-green-dark,
+html.dark .text-\[\#005F2C\] {
+  color: #7eda93 !important;
+}
+
+html.dark .border-stone-200,
+html.dark .border-stone-200\/80,
+html.dark .border-stone-300,
+html.dark .border-\[\#BECABC\],
+html.dark .border-\[\#BECABC\]\/70,
+html.dark .border-\[\#BECABC\]\/60,
+html.dark .border-\[\#B7D7BF\] {
+  border-color: #2d3e34 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #131b17 !important;
+  color: #eef4ef !important;
+  border-color: #344a3d !important;
 }
 
 /* Apple HIG 48px+ tap targets with quiet, tactile press feedback */

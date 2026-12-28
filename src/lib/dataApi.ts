@@ -33,6 +33,19 @@ function writeLocal(key: string, value: unknown) {
   }
 }
 
+const preloadedUrls = new Set<string>();
+
+export function preloadImages(urls: (string | null | undefined)[]) {
+  if (typeof window === 'undefined') return;
+  urls.forEach((url) => {
+    if (!url || preloadedUrls.has(url)) return;
+    preloadedUrls.add(url);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+  });
+}
+
 export function getInstantServices(): Service[] {
   if (cachedServices) return cachedServices;
   const local = readLocal<Service[]>('sg_cache_services');
@@ -44,13 +57,19 @@ export function getInstantServices(): Service[] {
 }
 
 export function getInstantHomeSlides(): HomeSlide[] {
-  if (cachedSlides) return cachedSlides;
+  if (cachedSlides !== null) return cachedSlides;
   const local = readLocal<HomeSlide[]>('sg_cache_slides');
-  if (local && local.length > 0) {
+  if (Array.isArray(local)) {
     cachedSlides = local;
     return local;
   }
-  return PLACEHOLDER_SLIDES;
+  return isSupabaseConfigured ? [] : PLACEHOLDER_SLIDES;
+}
+
+export function setInstantHomeSlides(rows: HomeSlide[]) {
+  cachedSlides = rows;
+  writeLocal('sg_cache_slides', rows);
+  preloadImages(rows.map((s) => s.image_url));
 }
 
 export function getInstantAdminBookings<T>(): T[] {
@@ -99,10 +118,10 @@ export async function fetchHomeSlides(): Promise<HomeSlide[]> {
     .select('*')
     .eq('is_active', true)
     .order('sort_order', { ascending: true });
-  if (error || !data || data.length === 0) return getInstantHomeSlides();
-  cachedSlides = data as HomeSlide[];
-  writeLocal('sg_cache_slides', cachedSlides);
-  return cachedSlides;
+  if (error || !Array.isArray(data)) return getInstantHomeSlides();
+  const rows = data as HomeSlide[];
+  setInstantHomeSlides(rows);
+  return rows;
 }
 
 export async function fetchServices(): Promise<Service[]> {
@@ -115,6 +134,7 @@ export async function fetchServices(): Promise<Service[]> {
   if (error || !data || data.length === 0) return getInstantServices();
   cachedServices = data as Service[];
   writeLocal('sg_cache_services', cachedServices);
+  preloadImages(cachedServices.map((s) => s.image_url));
   return cachedServices;
 }
 

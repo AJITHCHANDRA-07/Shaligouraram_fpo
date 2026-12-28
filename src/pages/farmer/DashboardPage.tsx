@@ -37,9 +37,9 @@ export function DashboardPage() {
   }, [user]);
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-extrabold text-fpo-green-dark sm:text-3xl">
+    <div className="space-y-4 md:space-y-6">
+      <section className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
+        <h1 className="break-words text-xl font-extrabold text-fpo-green-dark md:text-3xl">
           {lang === 'te' ? 'నమస్కారం' : 'Welcome'}, {profile?.full_name || profile?.phone || 'Farmer'}
         </h1>
         <p className="mt-1 text-sm text-stone-600">
@@ -66,8 +66,8 @@ export function DashboardPage() {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+      <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-stone-200 bg-white p-4 md:p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-stone-900">{t.farmerNav.bookings}</h2>
             <Link to="/farmer/bookings" className="text-sm font-bold text-fpo-green underline">
@@ -99,7 +99,7 @@ export function DashboardPage() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+        <section className="rounded-2xl border border-stone-200 bg-white p-4 md:p-5">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-lg font-bold text-stone-900">
               <Bell className="h-5 w-5 text-fpo-harvest-dark" aria-hidden="true" />
