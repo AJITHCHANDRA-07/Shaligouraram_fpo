@@ -515,17 +515,17 @@ export function HomePage() {
           <div
             ref={marqueeTrackRef}
             className={
-              slides.length >= 4
+              slides.length >= 2
                 ? 'animate-train-marquee gap-3.5 md:gap-5'
                 : 'flex gap-3.5 overflow-x-auto md:gap-5'
             }
             style={
-              slides.length >= 4
+              slides.length >= 2
                 ? { animationPlayState: marqueePaused ? 'paused' : 'running' }
                 : undefined
             }
           >
-            {(slides.length >= 4 ? [...slides, ...slides] : slides).map((slide, idx) => (
+            {(slides.length >= 2 ? [...slides, ...slides] : slides).map((slide, idx) => (
               <div
                 key={`${slide.id}-${idx}`}
                 className="w-[240px] shrink-0 overflow-hidden rounded-2xl border border-stone-200 bg-fpo-cream md:w-80 lg:w-96"
@@ -537,7 +537,7 @@ export function HomePage() {
                     loading="eager"
                     decoding="async"
                     draggable={false}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 </div>
                 {(slide.caption_en || slide.caption_te) && (
