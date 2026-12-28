@@ -16,7 +16,9 @@ CREATE POLICY "authorized_admins_admin_read" ON public.authorized_admins
 FOR SELECT USING (public.is_admin());
 
 INSERT INTO public.authorized_admins (phone, label, is_active)
-VALUES ('+919010265817', 'Primary FPO Admin', true)
+VALUES
+  ('+919010265817', 'Primary FPO Admin', true),
+  ('+916281249400', 'FPO Admin (6281249400)', true)
 ON CONFLICT (phone) DO UPDATE SET is_active = true;
 
 -- 2. Home Slideshow Images Table

@@ -88,11 +88,21 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
     try {
       const normalized = normalizeIndianPhone(parsed.data);
 
-      // Check DB authorized_admins table on Admin tab (or for any admin number)
+      const { data: adminCheck, error: adminErr } = await supabase.rpc('admin_phone_login', {
+        p_phone: normalized,
+      });
+
+      // Enforce Admin-only access for numbers in authorized_admins
+      if (!adminErr && adminCheck?.authorized && roleTab !== 'admin') {
+        throw new Error(
+          lang === 'te'
+            ? 'ఈ మొబైల్ నంబర్ కేవలం స్టాఫ్ అడ్మిన్ లాగిన్ కోసం మాత్రమే అనుమతించబడింది.'
+            : 'This mobile number is restricted to Staff Admin access only. Please use the Staff Admin tab.'
+        );
+      }
+
+      // Check DB authorized_admins table on Admin tab
       if (roleTab === 'admin') {
-        const { data: adminCheck, error: adminErr } = await supabase.rpc('admin_phone_login', {
-          p_phone: normalized,
-        });
         if (adminErr) {
           throw new Error(
             adminErr.message.includes('admin_phone_login')
