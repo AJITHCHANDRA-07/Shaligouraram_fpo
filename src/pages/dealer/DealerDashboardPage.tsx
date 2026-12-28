@@ -23,6 +23,9 @@ export function DealerDashboardPage() {
   const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
   const [driverName, setDriverName] = useState('');
   const [driverPhone, setDriverPhone] = useState('');
+  const [driverLicense, setDriverLicense] = useState('');
+  const [driverAadhar, setDriverAadhar] = useState('');
+  const [driverEmail, setDriverEmail] = useState('');
   const [vehicleNo, setVehicleNo] = useState('');
   const [error, setError] = useState('');
 
@@ -281,12 +284,18 @@ export function DealerDashboardPage() {
       dealer_id: dealer.id,
       driver_name: driverName.trim(),
       whatsapp_phone: driverPhone.trim(),
+      license_no: driverLicense.trim(),
+      aadhar_number: driverAadhar.trim(),
+      email: driverEmail.trim() || null,
       vehicle_no: vehicleNo.trim() || null,
     });
     if (err) setError(err.message);
     else {
       setDriverName('');
       setDriverPhone('');
+      setDriverLicense('');
+      setDriverAadhar('');
+      setDriverEmail('');
       setVehicleNo('');
       loadAll();
     }
@@ -440,7 +449,7 @@ export function DealerDashboardPage() {
 
       {tab === 'drivers' && (
         <div className="space-y-4">
-          <form onSubmit={addDriver} className="grid gap-3 rounded-2xl border border-stone-200 bg-white p-5 sm:grid-cols-4">
+          <form onSubmit={addDriver} className="grid gap-3 rounded-2xl border border-stone-200 bg-white p-5 sm:grid-cols-3">
             <input
               type="text"
               placeholder="Driver Name *"
@@ -451,11 +460,37 @@ export function DealerDashboardPage() {
             />
             <input
               type="tel"
-              placeholder="WhatsApp Number *"
+              placeholder="Mobile / WhatsApp Number *"
               value={driverPhone}
               onChange={(e) => setDriverPhone(e.target.value)}
               className="min-h-11 rounded-xl border border-stone-300 px-3 text-sm"
               required
+            />
+            <input
+              type="text"
+              placeholder="Driving / Pilot License No *"
+              value={driverLicense}
+              onChange={(e) => setDriverLicense(e.target.value)}
+              className="min-h-11 rounded-xl border border-stone-300 px-3 text-sm"
+              required
+            />
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="\d{12}"
+              maxLength={12}
+              placeholder="Aadhaar Number (12 digits) *"
+              value={driverAadhar}
+              onChange={(e) => setDriverAadhar(e.target.value.replace(/\D/g, '').slice(0, 12))}
+              className="min-h-11 rounded-xl border border-stone-300 px-3 text-sm"
+              required
+            />
+            <input
+              type="email"
+              placeholder="Driver Email (optional)"
+              value={driverEmail}
+              onChange={(e) => setDriverEmail(e.target.value)}
+              className="min-h-11 rounded-xl border border-stone-300 px-3 text-sm"
             />
             <input
               type="text"
@@ -464,20 +499,50 @@ export function DealerDashboardPage() {
               onChange={(e) => setVehicleNo(e.target.value)}
               className="min-h-11 rounded-xl border border-stone-300 px-3 text-sm"
             />
-            <button type="submit" className="btn-primary min-h-11 text-sm">
+            <button type="submit" className="btn-primary min-h-11 text-sm sm:col-span-3">
               <UserPlus className="h-4 w-4" aria-hidden="true" />
-              Add Driver
+              Register Driver Under My Dealership
             </button>
           </form>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {drivers.map((d) => (
-              <div key={d.id} className="rounded-2xl border border-stone-200 bg-white p-4">
-                <p className="font-bold text-stone-900">{d.driver_name}</p>
-                <p className="text-sm text-stone-700">{d.whatsapp_phone}</p>
-                {d.vehicle_no && <p className="text-xs font-semibold text-fpo-soil">{d.vehicle_no}</p>}
-              </div>
-            ))}
+            {drivers.map((d) => {
+              const driverJobs = bookings.filter((b) => b.assigned_driver_id === d.id);
+              const activeCount = driverJobs.filter(
+                (b) => b.status === 'Requested' || b.status === 'Approved'
+              ).length;
+              const completedCount = driverJobs.filter((b) => b.status === 'Completed').length;
+
+              return (
+                <div key={d.id} className="rounded-2xl border border-stone-200 bg-white p-4">
+                  <p className="font-semibold text-stone-900">{d.driver_name}</p>
+                  <p className="text-sm text-stone-700">{d.whatsapp_phone}</p>
+                  {d.license_no && <p className="mt-1 text-xs text-stone-600">License: {d.license_no}</p>}
+                  {d.aadhar_number && (
+                    <p className="text-xs text-stone-600">
+                      Aadhaar: XXXX-XXXX-{d.aadhar_number.slice(-4)}
+                    </p>
+                  )}
+                  {d.email && <p className="text-xs text-stone-600">{d.email}</p>}
+                  {d.vehicle_no && <p className="text-xs font-semibold text-fpo-soil">{d.vehicle_no}</p>}
+
+                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-fpo-cream p-2.5 text-center">
+                    <div>
+                      <p className="tabular-nums text-base font-semibold text-stone-900">{driverJobs.length}</p>
+                      <p className="text-[11px] text-stone-600">Total</p>
+                    </div>
+                    <div>
+                      <p className="tabular-nums text-base font-semibold text-amber-700">{activeCount}</p>
+                      <p className="text-[11px] text-stone-600">Active</p>
+                    </div>
+                    <div>
+                      <p className="tabular-nums text-base font-semibold text-fpo-green-dark">{completedCount}</p>
+                      <p className="text-[11px] text-stone-600">Completed</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

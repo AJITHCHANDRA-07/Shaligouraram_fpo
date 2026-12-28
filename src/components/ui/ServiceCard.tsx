@@ -43,7 +43,7 @@ export function ServiceCard({ service }: { service: Service }) {
   const { lang, bi, t } = useLanguage();
   const [showQr, setShowQr] = useState(false);
   const Icon = CATEGORY_ICONS[service.category] || Sprout;
-  const imageSrc = CATEGORY_IMAGES[service.category] || '/images/paddy-field-hero.jpg';
+  const imageSrc = service.image_url || CATEGORY_IMAGES[service.category] || '/images/paddy-field-hero.jpg';
   const docs = bi(service.required_docs_en.join('|'), service.required_docs_te.join('|'))
     .split('|')
     .filter(Boolean);

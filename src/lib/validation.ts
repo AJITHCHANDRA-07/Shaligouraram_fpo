@@ -37,7 +37,12 @@ export const profileSchema = z.object({
 
 export const bookingInputSchema = z.object({
   serviceId: z.string().uuid('Select a valid service'),
-  slotId: z.string().uuid('Select an available date & time slot'),
-  quantity: z.coerce.number().int().min(1, 'Minimum quantity is 1').max(100, 'Maximum quantity is 100'),
-  notes: z.string().trim().max(500).optional(),
+  slotId: z.string().uuid('No available slot for the chosen date and time'),
+  farmerPhone: phoneSchema,
+  village: z.string().trim().min(2, 'Please select your village'),
+  landAcres: z.coerce
+    .number()
+    .min(0.5, 'Minimum land area is 0.5 acres')
+    .max(10, 'Maximum land area is 10 acres'),
+  preferredTime: z.string().trim().min(4, 'Please select when to come'),
 });

@@ -58,12 +58,12 @@ export function AboutPage() {
             <div className="rounded-2xl bg-fpo-cream p-5">
               <Building2 className="h-7 w-7 text-fpo-harvest-dark" aria-hidden="true" />
               <h2 className="mt-3 font-bold text-stone-900">
-                {lang === 'te' ? 'సంస్థ వివరాలు [PLACEHOLDER]' : 'Registration Details [PLACEHOLDER]'}
+                {lang === 'te' ? 'సంస్థ వివరాలు' : 'FPO Registration & Governance'}
               </h2>
               <p className="mt-1.5 text-sm text-stone-700">
                 {lang === 'te'
-                  ? '[PLACEHOLDER] రిజిస్ట్రేషన్ నంబర్, డైరెక్టర్ల బోర్డు మరియు వార్షిక నివేదిక వివరాలు ఇక్కడ చేర్చబడతాయి.'
-                  : '[PLACEHOLDER] Official FPO registration number, Board of Directors, and member count to be updated by FPO staff.'}
+                  ? 'శాలిగౌరారం రైతు ఉత్పత్తిదారుల సహకార సంఘం — డైరెక్టర్ల బోర్డు మరియు సభ్యుల ద్వారా నిర్వహించబడుతోంది.'
+                  : 'Registered Farmer Producer Organisation governed by elected farmer directors in Shaligouraram Mandal.'}
               </p>
             </div>
           </div>

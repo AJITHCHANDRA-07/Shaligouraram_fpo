@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, MessageSquarePlus } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 import { fetchServices } from '../../lib/dataApi';
+import { PLACEHOLDER_SERVICES } from '../../data/placeholders';
 import { ServiceCard } from '../../components/ui/ServiceCard';
 import type { Service, ServiceCategory } from '../../types/database';
 
@@ -12,14 +13,10 @@ export function ServicesPage() {
   const [searchParams] = useSearchParams();
   const categoryParam = searchParams.get('category') as ServiceCategory | null;
 
-  const [services, setServices] = useState<Service[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [services, setServices] = useState<Service[]>(PLACEHOLDER_SERVICES);
 
   useEffect(() => {
-    fetchServices().then((data) => {
-      setServices(data);
-      setLoading(false);
-    });
+    fetchServices().then(setServices);
   }, []);
 
   const filtered = services.filter((s) => {
@@ -50,9 +47,7 @@ export function ServicesPage() {
         </div>
       </div>
 
-      {loading ? (
-        <p className="py-12 text-center font-semibold text-stone-600">{t.common.loading}</p>
-      ) : filtered.length === 0 ? (
+      {filtered.length === 0 ? (
         <div className="rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-sm">
           <h2 className="text-xl font-extrabold text-stone-900">
             {lang === 'te'

@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS public.services (
   unit_te text NOT NULL,
   required_docs_en text[] NOT NULL DEFAULT '{}',
   required_docs_te text[] NOT NULL DEFAULT '{}',
+  image_url text,
   is_available boolean NOT NULL DEFAULT true,
   is_placeholder boolean NOT NULL DEFAULT true,
   sort_order int NOT NULL DEFAULT 0,

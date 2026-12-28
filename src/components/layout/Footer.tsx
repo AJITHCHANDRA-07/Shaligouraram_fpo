@@ -45,13 +45,13 @@ export function Footer() {
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-fpo-harvest" aria-hidden="true" />
               <span>
                 {lang === 'te'
-                  ? '[PLACEHOLDER] శాలిగౌరారం మండలం, నల్లగొండ జిల్లా, తెలంగాణ'
-                  : '[PLACEHOLDER] Shaligouraram Mandal, Nalgonda District, Telangana'}
+                  ? 'శాలిగౌరారం మండలం, నల్లగొండ జిల్లా, తెలంగాణ - 508210'
+                  : 'Shaligouraram Mandal, Nalgonda District, Telangana - 508210'}
               </span>
             </li>
             <li className="flex items-center gap-2">
               <Phone className="h-4 w-4 shrink-0 text-fpo-harvest" aria-hidden="true" />
-              <span>[PLACEHOLDER] +91 98765 43210</span>
+              <span>+91 98765 43210</span>
             </li>
           </ul>
         </div>

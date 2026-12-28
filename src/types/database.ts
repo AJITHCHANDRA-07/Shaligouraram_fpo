@@ -46,6 +46,9 @@ export interface DealerDriver {
   dealer_id: string;
   driver_name: string;
   whatsapp_phone: string;
+  license_no: string | null;
+  aadhar_number: string | null;
+  email: string | null;
   vehicle_no: string | null;
   is_available: boolean;
   created_at: string;
@@ -65,6 +68,7 @@ export interface Service {
   unit_te: string;
   required_docs_en: string[];
   required_docs_te: string[];
+  image_url?: string | null;
   is_available: boolean;
   is_placeholder: boolean;
   sort_order: number;
@@ -96,6 +100,9 @@ export interface Booking {
   quantity: number;
   unit_price_snapshot: number;
   estimated_total: number;
+  farmer_phone?: string | null;
+  village?: string | null;
+  land_acres?: number | null;
   notes: string | null;
   status: BookingStatus;
   rejection_reason: string | null;

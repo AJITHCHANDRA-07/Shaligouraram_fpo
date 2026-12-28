@@ -96,7 +96,16 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
           : `6-digit OTP sent to ${normalized}.`
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send OTP');
+      const msg = err instanceof Error ? err.message : 'Failed to send OTP';
+      if (msg.toLowerCase().includes('phone provider')) {
+        setError(
+          lang === 'te'
+            ? 'Supabase Dashboard → Authentication → Providers → Phone లో Phone ప్రొవైడర్‌ను ON చేసి Test Phone Numbers జతచేయండి.'
+            : 'Phone Auth is disabled in Supabase. Go to Supabase Dashboard → Authentication → Providers → Phone, turn it ON, and add Test Phone Numbers.'
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setLoading(false);
     }

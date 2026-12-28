@@ -7,27 +7,37 @@ import {
 } from '../data/placeholders';
 import type { FarmerStory, Notice, ProductCrop, Service, ServiceSlot } from '../types/database';
 
+let cachedServices: Service[] | null = null;
+let cachedProducts: ProductCrop[] | null = null;
+let cachedStories: FarmerStory[] | null = null;
+let cachedNotices: Notice[] | null = null;
+
 export async function fetchServices(): Promise<Service[]> {
+  if (cachedServices) return cachedServices;
   if (!isSupabaseConfigured) return PLACEHOLDER_SERVICES;
   const { data, error } = await supabase
     .from('services')
     .select('*, dealers(id, business_name_en, business_name_te, phone, village, is_active)')
     .order('sort_order', { ascending: true });
   if (error || !data || data.length === 0) return PLACEHOLDER_SERVICES;
-  return data as Service[];
+  cachedServices = data as Service[];
+  return cachedServices;
 }
 
 export async function fetchProductsCrops(): Promise<ProductCrop[]> {
+  if (cachedProducts) return cachedProducts;
   if (!isSupabaseConfigured) return PLACEHOLDER_PRODUCTS;
   const { data, error } = await supabase
     .from('products_crops')
     .select('*')
     .order('created_at', { ascending: true });
   if (error || !data || data.length === 0) return PLACEHOLDER_PRODUCTS;
-  return data as ProductCrop[];
+  cachedProducts = data as ProductCrop[];
+  return cachedProducts;
 }
 
 export async function fetchStories(): Promise<FarmerStory[]> {
+  if (cachedStories) return cachedStories;
   if (!isSupabaseConfigured) return PLACEHOLDER_STORIES;
   const { data, error } = await supabase
     .from('farmer_stories')
@@ -35,10 +45,12 @@ export async function fetchStories(): Promise<FarmerStory[]> {
     .eq('is_published', true)
     .order('created_at', { ascending: false });
   if (error || !data || data.length === 0) return PLACEHOLDER_STORIES;
-  return data as FarmerStory[];
+  cachedStories = data as FarmerStory[];
+  return cachedStories;
 }
 
 export async function fetchNotices(): Promise<Notice[]> {
+  if (cachedNotices) return cachedNotices;
   if (!isSupabaseConfigured) return PLACEHOLDER_NOTICES;
   const { data, error } = await supabase
     .from('notices')
@@ -46,7 +58,8 @@ export async function fetchNotices(): Promise<Notice[]> {
     .eq('is_published', true)
     .order('published_at', { ascending: false });
   if (error || !data || data.length === 0) return PLACEHOLDER_NOTICES;
-  return data as Notice[];
+  cachedNotices = data as Notice[];
+  return cachedNotices;
 }
 
 export async function fetchServiceSlots(serviceId: string): Promise<ServiceSlot[]> {

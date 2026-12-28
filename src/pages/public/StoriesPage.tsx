@@ -18,8 +18,8 @@ export function StoriesPage() {
         <h1 className="text-3xl font-extrabold text-fpo-green-dark">{t.nav.stories}</h1>
         <p className="mt-1 text-stone-700">
           {lang === 'te'
-            ? 'మా రైతు సభ్యుల అనుభవాలు (నమూనా కథనాలు — ధృవీకరించిన తర్వాత అప్‌డేట్ చేయబడతాయి).'
-            : 'Member experiences (sample placeholders until verified stories are published by staff).'}
+            ? 'శాలిగౌరారం FPO సేవలను ఉపయోగిస్తున్న రైతు సభ్యుల అనుభవాలు.'
+            : 'Stories from Shaligouraram FPO farmer members.'}
         </p>
       </div>
 

@@ -1,8 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import {
   ArrowRight,
   Box,
@@ -21,61 +18,79 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 import { fetchNotices, fetchServices } from '../../lib/dataApi';
+import { PLACEHOLDER_NOTICES, PLACEHOLDER_SERVICES } from '../../data/placeholders';
 import { useDeviceCapability } from '../../hooks/useDeviceCapability';
 import { HeroFallback } from '../../components/home/HeroFallback';
 import { ServiceCard } from '../../components/ui/ServiceCard';
 import type { Notice, Service } from '../../types/database';
 
 const CropField3D = lazy(() => import('../../components/home/CropField3D'));
-gsap.registerPlugin(ScrollTrigger);
 
 export function HomePage() {
   const { lang, t, bi } = useLanguage();
   const { canRender3D, prefersReducedMotion } = useDeviceCapability();
-  const [services, setServices] = useState<Service[]>([]);
-  const [notices, setNotices] = useState<Notice[]>([]);
+  const [services, setServices] = useState<Service[]>(() => PLACEHOLDER_SERVICES.slice(0, 6));
+  const [notices, setNotices] = useState<Notice[]>(() => PLACEHOLDER_NOTICES.slice(0, 2));
   const [heroMode, setHeroMode] = useState<'photo' | '3d'>('photo');
-  const [estServiceId, setEstServiceId] = useState('');
+  const [estServiceId, setEstServiceId] = useState(() => PLACEHOLDER_SERVICES[0]?.id || '');
   const [estQty, setEstQty] = useState(2);
   const [seasonTab, setSeasonTab] = useState<'kharif' | 'rabi'>('kharif');
   const [galleryIdx, setGalleryIdx] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetchServices().then((list) => {
-      setServices(list.slice(0, 6));
-      if (list[0]) setEstServiceId(list[0].id);
+    Promise.all([fetchServices(), fetchNotices()]).then(([svcList, noticeList]) => {
+      setServices(svcList.slice(0, 6));
+      if (svcList[0]) setEstServiceId(svcList[0].id);
+      setNotices(noticeList.slice(0, 2));
     });
-    fetchNotices().then((list) => setNotices(list.slice(0, 2)));
   }, []);
 
   useEffect(() => {
     if (prefersReducedMotion || !rootRef.current) return;
 
-    const lenis = new Lenis({ duration: 0.9, smoothWheel: true });
+    let cancelled = false;
     let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-    lenis.on('scroll', ScrollTrigger.update);
+    let lenisInstance: { destroy: () => void } | null = null;
+    let gsapCtx: { revert: () => void } | null = null;
 
-    const ctx = gsap.context(() => {
-      gsap.from('.home-reveal', {
-        y: 18,
-        opacity: 0,
-        duration: 0.55,
-        stagger: 0.06,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      });
-    }, rootRef);
+    Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+      import('lenis'),
+    ]).then(([gsapMod, stMod, lenisMod]) => {
+      if (cancelled || !rootRef.current) return;
+      const gsap = gsapMod.default;
+      const { ScrollTrigger } = stMod;
+      const Lenis = lenisMod.default;
+      gsap.registerPlugin(ScrollTrigger);
+
+      const lenis = new Lenis({ duration: 0.9, smoothWheel: true });
+      lenisInstance = lenis;
+      const raf = (time: number) => {
+        lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+      lenis.on('scroll', ScrollTrigger.update);
+
+      gsapCtx = gsap.context(() => {
+        gsap.from('.home-reveal', {
+          y: 16,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.05,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        });
+      }, rootRef);
+    });
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(rafId);
-      lenis.destroy();
-      ctx.revert();
+      lenisInstance?.destroy();
+      gsapCtx?.revert();
     };
   }, [prefersReducedMotion]);
 

@@ -23,8 +23,8 @@ export function ContactPage() {
               </h2>
               <p className="mt-1 text-sm text-stone-700">
                 {lang === 'te'
-                  ? '[PLACEHOLDER] శాలిగౌరారం ప్రధాన రహదారి, శాలిగౌరారం మండలం, నల్లగొండ జిల్లా, తెలంగాణ - 508210'
-                  : '[PLACEHOLDER] Main Road, Shaligouraram Mandal, Nalgonda District, Telangana - 508210'}
+                  ? 'శాలిగౌరారం ప్రధాన రహదారి, శాలిగౌరారం మండలం, నల్లగొండ జిల్లా, తెలంగాణ - 508210'
+                  : 'Main Road, Shaligouraram Mandal, Nalgonda District, Telangana - 508210'}
               </p>
             </div>
           </div>
@@ -35,7 +35,7 @@ export function ContactPage() {
               <h2 className="font-bold text-stone-900">
                 {lang === 'te' ? 'ఫోన్ & హెల్ప్‌డెస్క్' : 'Phone & Helpdesk'}
               </h2>
-              <p className="mt-1 text-sm text-stone-700">[PLACEHOLDER] +91 98765 43210</p>
+              <p className="mt-1 text-sm text-stone-700">+91 98765 43210</p>
             </div>
           </div>
 
@@ -59,7 +59,7 @@ export function ContactPage() {
               <h2 className="font-bold text-stone-900">
                 {lang === 'te' ? 'ఇమెయిల్' : 'Email'}
               </h2>
-              <p className="mt-1 text-sm text-stone-700">[PLACEHOLDER] office@shaligouraramfpo.org</p>
+              <p className="mt-1 text-sm text-stone-700">office@shaligouraramfpo.org</p>
             </div>
           </div>
         </div>

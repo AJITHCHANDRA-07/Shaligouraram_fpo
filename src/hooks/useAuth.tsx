@@ -33,26 +33,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
 
   const loadProfileAndDealer = async (userId: string) => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle();
+    const [profRes, dealerRes] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+      supabase.from('dealers').select('*').eq('owner_id', userId).maybeSingle(),
+    ]);
 
-    if (!error && data) {
-      const prof = data as Profile;
-      setProfile(prof);
-    } else {
-      setProfile(null);
-    }
-
-    // Load dealer record if user applied or is active dealer
-    const { data: dData } = await supabase
-      .from('dealers')
-      .select('*')
-      .eq('owner_id', userId)
-      .maybeSingle();
-    setDealer((dData as Dealer) || null);
+    setProfile(!profRes.error && profRes.data ? (profRes.data as Profile) : null);
+    setDealer(!dealerRes.error && dealerRes.data ? (dealerRes.data as Dealer) : null);
   };
 
   const refreshProfile = async () => {
