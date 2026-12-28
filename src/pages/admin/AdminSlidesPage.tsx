@@ -37,7 +37,7 @@ export function AdminSlidesPage() {
   const { adminPhone, profile } = useAuth();
   const { bi } = useLanguage();
   const [slides, setSlides] = useState<HomeSlide[]>(() => getInstantHomeSlides());
-  const [imageUrl, setImageUrl] = useState('');
+  const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [caption, setCaption] = useState('');
   const [saving, setSaving] = useState(false);
   const [speechLang, setSpeechLang] = useState<'te-IN' | 'en-IN'>('te-IN');
@@ -143,42 +143,53 @@ export function AdminSlidesPage() {
   }, []);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
     setError('');
     try {
-      const compressed = await compressImageToDataUrl(file);
-      setImageUrl(compressed);
+      const compressed = await Promise.all(files.map((file) => compressImageToDataUrl(file)));
+      setPendingImages((prev) => [...prev, ...compressed]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to process image');
+      setError(err instanceof Error ? err.message : 'Failed to process images');
     }
   };
 
   const handleAddSlide = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!imageUrl.trim()) {
-      setError('Please upload a photo.');
+    if (pendingImages.length === 0) {
+      setError('Please select one or more photos.');
       return;
     }
     setError('');
     setStatusMsg('');
     setSaving(true);
     try {
-      const { error: err } = await supabase.rpc('admin_add_slide', {
-        p_admin_phone: effectivePhone,
-        p_image_url: imageUrl.trim(),
-        p_caption_en: caption.trim(),
-        p_caption_te: caption.trim(),
-      });
-      if (err) throw new Error(err.message);
+      const results = await Promise.all(
+        pendingImages.map((imgUrl) =>
+          supabase.rpc('admin_add_slide', {
+            p_admin_phone: effectivePhone,
+            p_image_url: imgUrl.trim(),
+            p_caption_en: caption.trim(),
+            p_caption_te: caption.trim(),
+          })
+        )
+      );
+      const firstErr = results.find((r) => r.error)?.error;
+      if (firstErr) throw new Error(firstErr.message);
+
+      const uploadedCount = pendingImages.length;
       clearSlidesCache();
-      setImageUrl('');
+      setPendingImages([]);
       setCaption('');
       if (fileInputRef.current) fileInputRef.current.value = '';
-      setStatusMsg('Slide added and live on Homepage!');
+      setStatusMsg(
+        uploadedCount === 1
+          ? '1 photo added and live on Homepage!'
+          : `${uploadedCount} photos added and live on Homepage!`
+      );
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add slide');
+      setError(err instanceof Error ? err.message : 'Failed to add slides');
     } finally {
       setSaving(false);
     }
@@ -213,26 +224,63 @@ export function AdminSlidesPage() {
         </p>
       )}
 
-      <form onSubmit={handleAddSlide} className="grid gap-4 rounded-2xl border border-stone-200 bg-white p-5">
+      <form onSubmit={handleAddSlide} className="grid gap-5 rounded-2xl border border-[#BECABC]/70 bg-white p-4 shadow-sm sm:p-6">
         <div>
-          <label htmlFor="slide-photo-input" className="mb-1.5 block text-sm font-semibold text-stone-800">
-            Upload Photo (auto-compressed for fast loading)
+          <span className="mb-2 block text-sm font-semibold text-[#1B1C1A]">
+            Upload Photos (multiple selection supported, auto-compressed)
+          </span>
+          <label
+            htmlFor="slide-photo-input"
+            className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-[#BECABC] bg-[#FAF9F5] px-4 py-6 text-center transition-colors hover:border-[#167A3E] hover:bg-[#E9F4E6]/40"
+          >
+            <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E9F4E6] text-[#167A3E]">
+              <ImagePlus className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <span className="text-sm font-semibold text-[#1B1C1A]">
+              Tap to choose photos
+            </span>
+            <span className="text-xs text-[#3F493F]">
+              Select one or multiple images from your device
+            </span>
           </label>
           <input
             id="slide-photo-input"
             ref={fileInputRef}
             type="file"
             accept="image/*"
+            multiple
             onChange={handleFileChange}
-            className="block w-full rounded-xl border border-stone-300 bg-fpo-cream p-2.5 text-sm"
+            className="sr-only"
           />
+          {pendingImages.length > 0 && (
+            <div className="mt-4 space-y-2">
+              <p className="tabular-nums text-xs font-semibold text-[#005F2C]">
+                {pendingImages.length} {pendingImages.length === 1 ? 'photo' : 'photos'} ready to upload
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                {pendingImages.map((src, idx) => (
+                  <div key={idx} className="relative h-16 w-24 overflow-hidden rounded-xl border border-[#BECABC]">
+                    <img src={src} alt={`Selected ${idx + 1}`} className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setPendingImages((prev) => prev.filter((_, i) => i !== idx))}
+                      aria-label={`Remove selected photo ${idx + 1}`}
+                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-xs font-bold text-white hover:bg-red-600"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div>
-          <label htmlFor="slide-caption-input" className="mb-1.5 block text-sm font-semibold text-stone-800">
+          <label htmlFor="slide-caption-input" className="mb-2 block text-sm font-semibold text-[#1B1C1A]">
             Caption (text below image)
           </label>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <input
               id="slide-caption-input"
               type="text"
@@ -245,36 +293,42 @@ export function AdminSlidesPage() {
               }
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              className="min-h-11 flex-1 rounded-xl border border-stone-300 px-3 text-sm"
+              className="min-h-[44px] w-full flex-1 rounded-xl border border-[#BECABC] bg-white px-3.5 text-sm text-[#1B1C1A] focus:border-[#167A3E] focus:outline-none"
             />
-            <select
-              aria-label="Speech language"
-              value={speechLang}
-              onChange={(e) => setSpeechLang(e.target.value as 'te-IN' | 'en-IN')}
-              className="min-h-11 rounded-xl border border-stone-300 bg-white px-2.5 text-xs font-semibold text-stone-800"
-            >
-              <option value="te-IN">తెలుగు (TE)</option>
-              <option value="en-IN">English (EN)</option>
-            </select>
-            <button
-              type="button"
-              onClick={toggleSpeechToText}
-              aria-label={listening ? 'Stop speech to text' : 'Start speech to text'}
-              title={listening ? 'Stop recording' : 'Speak caption'}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
-                listening
-                  ? 'bg-red-600 text-white hover:bg-red-700'
-                  : 'border border-stone-300 bg-white text-stone-800 hover:bg-stone-100'
-              }`}
-            >
-              {listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4 text-fpo-green" aria-hidden="true" />}
-              <span>{listening ? 'Stop' : 'Mic'}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Speech language"
+                value={speechLang}
+                onChange={(e) => setSpeechLang(e.target.value as 'te-IN' | 'en-IN')}
+                className="min-h-[44px] flex-1 rounded-xl border border-[#BECABC] bg-white px-3 text-xs font-semibold text-[#1B1C1A] sm:flex-initial"
+              >
+                <option value="te-IN">తెలుగు (TE)</option>
+                <option value="en-IN">English (EN)</option>
+              </select>
+              <button
+                type="button"
+                onClick={toggleSpeechToText}
+                aria-label={listening ? 'Stop speech to text' : 'Start speech to text'}
+                title={listening ? 'Stop recording' : 'Speak caption'}
+                className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-colors ${
+                  listening
+                    ? 'bg-red-600 text-white hover:bg-red-700'
+                    : 'border border-[#BECABC] bg-white text-[#1B1C1A] hover:bg-[#F4F4F0]'
+                }`}
+              >
+                {listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4 text-[#167A3E]" aria-hidden="true" />}
+                <span>{listening ? 'Stop' : 'Mic'}</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <button type="submit" disabled={saving} className="btn-primary sm:w-fit">
-          <ImagePlus className="h-4 w-4" aria-hidden="true" />
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#167A3E] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#005F2C] disabled:opacity-50 sm:w-fit"
+        >
+          <ImagePlus className="h-5 w-5" aria-hidden="true" />
           {saving ? 'Saving...' : 'Add Photo to Slideshow'}
         </button>
       </form>

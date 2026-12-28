@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Clock, MessageCircle, Plus, Send, Truck, UserPlus } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useLanguage } from '../../lib/i18n';
@@ -15,7 +16,21 @@ import type {
 export function DealerDashboardPage() {
   const { user, profile, dealer, isDealer, isAdmin, refreshProfile } = useAuth();
   const { lang, bi } = useLanguage();
-  const [tab, setTab] = useState<'bookings' | 'drivers' | 'services'>('bookings');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const tab: 'bookings' | 'drivers' | 'services' =
+    tabParam === 'drivers' || tabParam === 'services' ? tabParam : 'bookings';
+  const setTab = (nextTab: 'bookings' | 'drivers' | 'services') => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (nextTab === 'bookings') {
+        next.delete('tab');
+      } else {
+        next.set('tab', nextTab);
+      }
+      return next;
+    });
+  };
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [drivers, setDrivers] = useState<DealerDriver[]>([]);
   const [services, setServices] = useState<Service[]>([]);

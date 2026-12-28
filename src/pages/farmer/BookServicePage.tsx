@@ -42,8 +42,25 @@ export function BookServicePage() {
   const { lang, bi, t } = useLanguage();
   const { profile } = useAuth();
   const { slug } = useParams<{ slug?: string }>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const preselectedId = searchParams.get('service') || '';
+  const stepParam = searchParams.get('step');
+  const viewMode: 'form' | 'preview' | 'confirmed' | 'status' =
+    stepParam === 'preview' || stepParam === 'confirmed' || stepParam === 'status'
+      ? stepParam
+      : 'form';
+
+  const setViewMode = (nextMode: 'form' | 'preview' | 'confirmed' | 'status') => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (nextMode === 'form') {
+        next.delete('step');
+      } else {
+        next.set('step', nextMode);
+      }
+      return next;
+    });
+  };
 
   const [services, setServices] = useState<Service[]>([]);
   const [serviceId, setServiceId] = useState(preselectedId);
@@ -77,7 +94,6 @@ export function BookServicePage() {
   });
   const [preferredTime, setPreferredTime] = useState('07:00');
 
-  const [viewMode, setViewMode] = useState<'form' | 'preview' | 'confirmed' | 'status'>('form');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedResult, setConfirmedResult] = useState<CreateBookingResult | null>(null);
@@ -105,7 +121,6 @@ export function BookServicePage() {
       } else {
         setServiceId('');
       }
-      setViewMode('form');
       setConfirmedResult(null);
       setError('');
     });

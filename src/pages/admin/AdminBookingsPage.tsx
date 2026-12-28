@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BarChart3, Calendar, CheckCircle2, FileText, Plane, PlayCircle, Tractor } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useLanguage } from '../../lib/i18n';
@@ -17,7 +18,9 @@ export function AdminBookingsPage() {
   const { adminPhone, profile } = useAuth();
   const [services, setServices] = useState<Service[]>(() => getInstantServices());
   const [bookings, setBookings] = useState<Booking[]>(() => getInstantAdminBookings<Booking>());
-  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const selectedServiceId = searchParams.get('service');
   const [range, setRange] = useState<'7d' | 'today' | 'date'>('7d');
   const todayIso = new Date().toISOString().split('T')[0];
   const [selectedDate, setSelectedDate] = useState<string>(todayIso);
@@ -163,7 +166,11 @@ export function AdminBookingsPage() {
             <button
               type="button"
               onClick={() => {
-                setSelectedServiceId(null);
+                if (window.history.length > 1) {
+                  navigate(-1);
+                } else {
+                  setSearchParams({});
+                }
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
               }}
               className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#005F2C] hover:underline"
@@ -179,11 +186,11 @@ export function AdminBookingsPage() {
             </h1>
           </div>
 
-          <div className="inline-flex flex-wrap items-center gap-1 self-start rounded-md border border-[#BECABC]/50 bg-[#F4F4F0] p-1 sm:self-auto">
+          <div className="inline-flex w-full flex-wrap items-center gap-1 self-start rounded-xl border border-[#BECABC]/60 bg-[#F4F4F0] p-1 sm:w-auto sm:self-auto">
             <button
               type="button"
               onClick={() => setRange('7d')}
-              className={`rounded px-4 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[38px] flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:flex-initial sm:px-4 ${
                 range === '7d' ? 'bg-white text-[#1B1C1A] shadow-sm' : 'text-[#3F493F]'
               }`}
             >
@@ -192,18 +199,18 @@ export function AdminBookingsPage() {
             <button
               type="button"
               onClick={() => setRange('today')}
-              className={`rounded px-4 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[38px] flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:flex-initial sm:px-4 ${
                 range === 'today' ? 'bg-white text-[#1B1C1A] shadow-sm' : 'text-[#3F493F]'
               }`}
             >
               {lang === 'te' ? 'ఈ రోజు' : 'Today'}
             </button>
-            <div className="relative flex items-center">
+            <div className="relative flex flex-1 items-center sm:flex-initial">
               <button
                 type="button"
                 onClick={openDatePicker}
                 aria-label={lang === 'te' ? 'తేదీ ఎంచుకోండి' : 'Select date'}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:w-auto ${
                   range === 'date'
                     ? 'bg-white text-[#005F2C] shadow-sm'
                     : 'text-[#3F493F] hover:text-[#1B1C1A]'
@@ -237,8 +244,8 @@ export function AdminBookingsPage() {
         </div>
 
         {/* 3 Core Dynamic Stat Cards */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          <article className="flex flex-col justify-between gap-4 rounded-lg border border-[#BECABC]/60 bg-white p-6 shadow-sm">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-[#BECABC]/60 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-xs font-semibold text-[#3F493F]">Booked</span>
@@ -246,7 +253,7 @@ export function AdminBookingsPage() {
                   {lang === 'te' ? 'బుక్ అయినవి' : 'Booked'}
                 </h2>
               </div>
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-[#E9F4E6] text-[#005F2C]">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#E9F4E6] text-[#005F2C]">
                 <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </span>
             </div>
@@ -262,7 +269,7 @@ export function AdminBookingsPage() {
             </div>
           </article>
 
-          <article className="flex flex-col justify-between gap-4 rounded-lg border border-[#BECABC]/60 bg-white p-6 shadow-sm">
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-[#BECABC]/60 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-xs font-semibold text-[#3F493F]">Active &amp; Running</span>
@@ -270,7 +277,7 @@ export function AdminBookingsPage() {
                   {lang === 'te' ? 'యాక్టివ్ & రన్నింగ్' : 'Active & Running'}
                 </h2>
               </div>
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-[#E9F4E6] text-[#167A3E]">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#E9F4E6] text-[#167A3E]">
                 <PlayCircle className="h-6 w-6" aria-hidden="true" />
               </span>
             </div>
@@ -282,7 +289,7 @@ export function AdminBookingsPage() {
             </div>
           </article>
 
-          <article className="flex flex-col justify-between gap-4 rounded-lg border border-[#BECABC]/60 bg-white p-6 shadow-sm">
+          <article className="flex flex-col justify-between gap-4 rounded-2xl border border-[#BECABC]/60 bg-white p-5 shadow-sm sm:col-span-2 sm:p-6 lg:col-span-1">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-xs font-semibold text-[#3F493F]">Pre-booked</span>
@@ -310,8 +317,8 @@ export function AdminBookingsPage() {
         </div>
 
         {/* Day-to-Day Breakdown Table */}
-        <div className="overflow-hidden rounded-lg border border-[#BECABC]/60 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#BECABC]/60 px-6 py-4">
+        <div className="overflow-hidden rounded-2xl border border-[#BECABC]/60 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#BECABC]/60 px-4 py-3.5 sm:px-6 sm:py-4">
             <h3 className="text-base font-semibold text-[#1B1C1A]">
               {lang === 'te' ? 'రోజువారీ గణాంకాల పట్టిక' : 'Day-to-Day Breakdown'}
             </h3>
@@ -328,19 +335,19 @@ export function AdminBookingsPage() {
             <table className="w-full border-collapse text-left">
               <thead className="border-b border-[#BECABC]/60 bg-[#F4F4F0]">
                 <tr>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#3F493F]">
+                  <th className="px-3 py-3 text-xs font-semibold text-[#3F493F] sm:px-6">
                     {lang === 'te' ? 'తేదీ' : 'Date'}
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-semibold text-[#3F493F]">
-                    {lang === 'te' ? 'బుక్ అయినవి (Booked)' : 'Booked'}
+                  <th className="px-3 py-3 text-right text-xs font-semibold text-[#3F493F] sm:px-6">
+                    {lang === 'te' ? 'బుక్ అయినవి' : 'Booked'}
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-semibold text-[#3F493F]">
-                    {lang === 'te' ? 'యాక్టివ్ & రన్నింగ్' : 'Active & Running'}
+                  <th className="px-3 py-3 text-right text-xs font-semibold text-[#3F493F] sm:px-6">
+                    {lang === 'te' ? 'యాక్టివ్' : 'Active'}
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-semibold text-[#3F493F]">
-                    {lang === 'te' ? 'ప్రీ-బుక్డ్ (Pre-booked)' : 'Pre-booked'}
+                  <th className="px-3 py-3 text-right text-xs font-semibold text-[#3F493F] sm:px-6">
+                    {lang === 'te' ? 'ప్రీ-బుక్డ్' : 'Pre-booked'}
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-semibold text-[#3F493F]">
+                  <th className="px-3 py-3 text-right text-xs font-semibold text-[#3F493F] sm:px-6">
                     {lang === 'te' ? 'మొత్తం' : 'Total'}
                   </th>
                 </tr>
@@ -348,21 +355,21 @@ export function AdminBookingsPage() {
               <tbody className="divide-y divide-[#BECABC]/40">
                 {dayRows.map((row) => (
                   <tr key={row.iso} className="hover:bg-[#F4F4F0]/60">
-                    <td className="px-6 py-3 text-sm text-[#1B1C1A]">
+                    <td className="whitespace-nowrap px-3 py-3 text-xs text-[#1B1C1A] sm:px-6 sm:text-sm">
                       {row.iso === todayIso
                         ? `${row.iso} (${lang === 'te' ? 'ఈ రోజు' : 'Today'})`
                         : row.iso}
                     </td>
-                    <td className="tabular-nums px-6 py-3 text-right text-sm text-[#1B1C1A]">
+                    <td className="tabular-nums px-3 py-3 text-right text-xs text-[#1B1C1A] sm:px-6 sm:text-sm">
                       {row.booked}
                     </td>
-                    <td className="tabular-nums px-6 py-3 text-right text-sm font-semibold text-[#005F2C]">
+                    <td className="tabular-nums px-3 py-3 text-right text-xs font-semibold text-[#005F2C] sm:px-6 sm:text-sm">
                       {row.active}
                     </td>
-                    <td className="tabular-nums px-6 py-3 text-right text-sm font-semibold text-[#855300]">
+                    <td className="tabular-nums px-3 py-3 text-right text-xs font-semibold text-[#855300] sm:px-6 sm:text-sm">
                       {row.prebooked}
                     </td>
-                    <td className="tabular-nums px-6 py-3 text-right text-sm font-semibold text-[#1B1C1A]">
+                    <td className="tabular-nums px-3 py-3 text-right text-xs font-semibold text-[#1B1C1A] sm:px-6 sm:text-sm">
                       {row.total}
                     </td>
                   </tr>
@@ -403,7 +410,7 @@ export function AdminBookingsPage() {
             <article
               key={s.id}
               onClick={() => {
-                setSelectedServiceId(s.id);
+                setSearchParams({ service: s.id });
                 window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
               }}
               role="button"
@@ -411,7 +418,7 @@ export function AdminBookingsPage() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setSelectedServiceId(s.id);
+                  setSearchParams({ service: s.id });
                 }
               }}
               className="flex h-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[#BECABC]/70 bg-white shadow-sm transition-colors hover:border-[#005F2C]"

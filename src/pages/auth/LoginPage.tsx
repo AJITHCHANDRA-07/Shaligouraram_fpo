@@ -34,15 +34,15 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
     if (!user) return;
     const from = (location.state as { from?: string } | null)?.from;
     if (from) {
-      navigate(from, { replace: true });
+      navigate(from);
       return;
     }
     if (isAdmin || roleTab === 'admin') {
-      navigate(isAdmin ? '/admin' : '/farmer/dashboard', { replace: true });
+      navigate(isAdmin ? '/admin' : '/farmer/dashboard');
     } else if (isDealer || dealer || roleTab === 'dealer') {
-      navigate('/dealer', { replace: true });
+      navigate('/dealer');
     } else {
-      navigate('/farmer/dashboard', { replace: true });
+      navigate('/farmer/dashboard');
     }
   }, [user, isAdmin, isDealer, dealer, roleTab, navigate, location.state]);
 
@@ -103,7 +103,7 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
         if (adminCheck?.authorized) {
           await supabase.auth.signOut();
           setVerifiedAdminPhone(normalized);
-          navigate('/admin', { replace: true });
+          navigate('/admin');
           return;
         }
         throw new Error(

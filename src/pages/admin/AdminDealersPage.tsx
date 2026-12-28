@@ -159,7 +159,7 @@ export function AdminDealersPage() {
       )}
 
       {/* Pending Dealer Requests */}
-      <section className="space-y-4 rounded-xl border border-[#FEA619]/60 bg-[#FFEEDE]/50 p-6">
+      <section className="space-y-4 rounded-2xl border border-[#FEA619]/60 bg-[#FFEEDE]/50 p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-lg font-bold text-[#1B1C1A]">
             <Clock className="h-5 w-5 text-[#855300]" aria-hidden="true" />
@@ -196,12 +196,12 @@ export function AdminDealersPage() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex w-full flex-wrap gap-2 sm:w-auto">
                   <button
                     type="button"
                     disabled={busyId === d.id}
                     onClick={() => approveDealer(d)}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#167A3E] px-4 text-xs font-semibold text-white hover:bg-[#005F2C] disabled:opacity-50"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#167A3E] px-4 text-xs font-semibold text-white hover:bg-[#005F2C] disabled:opacity-50 sm:flex-initial"
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     {lang === 'te' ? 'ఆమోదించండి' : 'Approve & Activate'}
@@ -210,7 +210,7 @@ export function AdminDealersPage() {
                     type="button"
                     disabled={busyId === d.id}
                     onClick={() => rejectDealer(d)}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-300 bg-white px-3 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 sm:flex-initial"
                   >
                     <XCircle className="h-4 w-4" aria-hidden="true" />
                     {lang === 'te' ? 'తిరస్కరించండి' : 'Reject'}
@@ -223,7 +223,7 @@ export function AdminDealersPage() {
       </section>
 
       {/* Approved Active Dealers */}
-      <section className="space-y-4 rounded-xl border border-[#BECABC]/60 bg-white p-6 shadow-sm">
+      <section className="space-y-4 rounded-2xl border border-[#BECABC]/60 bg-white p-4 shadow-sm sm:p-6">
         <h2 className="flex items-center gap-2 text-lg font-bold text-[#1B1C1A]">
           <ShieldCheck className="h-5 w-5 text-[#167A3E]" aria-hidden="true" />
           {lang === 'te'
@@ -263,7 +263,7 @@ export function AdminDealersPage() {
                   type="button"
                   disabled={busyId === d.id}
                   onClick={() => toggleActive(d)}
-                  className="inline-flex min-h-[38px] items-center rounded-lg border border-[#BECABC] bg-white px-3.5 text-xs font-semibold text-[#1B1C1A] hover:bg-[#F4F4F0] disabled:opacity-50"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#BECABC] bg-white px-4 text-xs font-semibold text-[#1B1C1A] hover:bg-[#F4F4F0] disabled:opacity-50 sm:w-auto"
                 >
                   {lang === 'te' ? 'నిలిపివేయండి' : 'Deactivate'}
                 </button>
