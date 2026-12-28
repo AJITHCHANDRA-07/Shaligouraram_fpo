@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { Package, Wheat } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 import { fetchProductsCrops } from '../../lib/dataApi';
+import { PLACEHOLDER_PRODUCTS } from '../../data/placeholders';
 import type { ProductCrop } from '../../types/database';
 
 export function ProductsPage() {
   const { lang, bi, t } = useLanguage();
-  const [items, setItems] = useState<ProductCrop[]>([]);
+  const [items, setItems] = useState<ProductCrop[]>(PLACEHOLDER_PRODUCTS);
   const [filter, setFilter] = useState<'all' | 'input_product' | 'fpo_crop'>('all');
 
   useEffect(() => {

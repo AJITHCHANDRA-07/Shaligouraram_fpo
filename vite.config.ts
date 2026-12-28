@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'react-router-dom', 'lucide-react', '@supabase/supabase-js', 'zod'],
+  },
   server: {
     // Dynamic OS-assigned free port (never static/occupied)
     port: 0,

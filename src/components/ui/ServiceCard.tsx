@@ -138,7 +138,7 @@ export function ServiceCard({ service }: { service: Service }) {
 
         <div className="px-5 pb-5">
           <Link
-            to={`/farmer/book?service=${encodeURIComponent(service.id)}`}
+            to={`/book/${encodeURIComponent(service.slug)}`}
             className={`w-full ${
               service.is_available ? 'btn-primary' : 'btn-secondary pointer-events-none opacity-50'
             }`}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Calendar, CheckCircle2, ClipboardCheck, Clock, Search } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 import { useAuth } from '../../hooks/useAuth';
@@ -41,6 +41,7 @@ function format12Hour(hhmm: string): string {
 export function BookServicePage() {
   const { lang, bi, t } = useLanguage();
   const { profile } = useAuth();
+  const { slug } = useParams<{ slug?: string }>();
   const [searchParams] = useSearchParams();
   const preselectedId = searchParams.get('service') || '';
 
@@ -81,13 +82,19 @@ export function BookServicePage() {
     fetchServices().then((list) => {
       const available = list.filter((s) => s.is_available);
       setServices(available);
-      if (preselectedId && available.some((s) => s.id === preselectedId)) {
+      if (slug) {
+        const bySlug = available.find((s) => s.slug === slug);
+        if (bySlug) setServiceId(bySlug.id);
+      } else if (preselectedId && available.some((s) => s.id === preselectedId)) {
         setServiceId(preselectedId);
-      } else if (available[0] && !serviceId) {
-        setServiceId(available[0].id);
+      } else {
+        setServiceId('');
       }
+      setViewMode('form');
+      setConfirmedResult(null);
+      setError('');
     });
-  }, [preselectedId]);
+  }, [slug, preselectedId]);
 
   const selectedService = useMemo(
     () => services.find((s) => s.id === serviceId),
@@ -220,41 +227,43 @@ export function BookServicePage() {
         </p>
       )}
 
-      {viewMode === 'form' && (
-        <form onSubmit={handleOpenPreview} className="mt-6 space-y-5" noValidate>
-          {preselectedId && selectedService ? (
-            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-fpo-green-light/60 px-4 py-3">
-              <div>
-                <p className="text-xs font-medium text-fpo-green-dark">
-                  {lang === 'te' ? 'ఎంచుకున్న సేవ' : 'Selected Service'}
-                </p>
-                <p className="text-base font-semibold text-stone-900">
-                  {bi(selectedService.name_en, selectedService.name_te)}
-                </p>
-              </div>
-              <span className="tabular-nums text-sm font-semibold text-fpo-green-dark">
-                ₹{selectedService.price_inr} / {bi(selectedService.unit_en, selectedService.unit_te)}
-              </span>
-            </div>
-          ) : (
-            <div>
-              <label htmlFor="book-service" className="mb-1.5 block text-sm font-semibold text-stone-800">
-                {lang === 'te' ? 'సేవను ఎంచుకోండి *' : 'Service *'}
-              </label>
-              <select
-                id="book-service"
-                value={serviceId}
-                onChange={(e) => setServiceId(e.target.value)}
-                className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 text-base"
+      {viewMode === 'form' && !selectedService && (
+        <div className="mt-6 space-y-3">
+          <p className="text-sm font-medium text-stone-700">
+            {lang === 'te' ? 'బుక్ చేయడానికి ఒక సేవను ఎంచుకోండి:' : 'Select a service to open its booking form:'}
+          </p>
+          <div className="grid gap-3">
+            {services.map((s) => (
+              <Link
+                key={s.id}
+                to={`/book/${encodeURIComponent(s.slug)}`}
+                className="flex items-center justify-between rounded-xl border border-stone-200 bg-fpo-cream px-4 py-3.5 hover:border-fpo-green"
               >
-                {services.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {bi(s.name_en, s.name_te)} (₹{s.price_inr})
-                  </option>
-                ))}
-              </select>
+                <span className="font-semibold text-stone-900">{bi(s.name_en, s.name_te)}</span>
+                <span className="tabular-nums text-sm font-semibold text-fpo-green-dark">
+                  ₹{s.price_inr} / {bi(s.unit_en, s.unit_te)}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {viewMode === 'form' && selectedService && (
+        <form onSubmit={handleOpenPreview} className="mt-6 space-y-5" noValidate>
+          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-fpo-green-light/60 px-4 py-3">
+            <div>
+              <p className="text-xs font-medium text-fpo-green-dark">
+                {lang === 'te' ? 'ఎంచుకున్న సేవ' : 'Selected Service'}
+              </p>
+              <p className="text-base font-semibold text-stone-900">
+                {bi(selectedService.name_en, selectedService.name_te)}
+              </p>
             </div>
-          )}
+            <span className="tabular-nums text-sm font-semibold text-fpo-green-dark">
+              ₹{selectedService.price_inr} / {bi(selectedService.unit_en, selectedService.unit_te)}
+            </span>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>

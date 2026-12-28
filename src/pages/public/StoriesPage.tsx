@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { Quote } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 import { fetchStories } from '../../lib/dataApi';
+import { PLACEHOLDER_STORIES } from '../../data/placeholders';
 import type { FarmerStory } from '../../types/database';
 
 export function StoriesPage() {
   const { lang, bi, t } = useLanguage();
-  const [stories, setStories] = useState<FarmerStory[]>([]);
+  const [stories, setStories] = useState<FarmerStory[]>(PLACEHOLDER_STORIES);
 
   useEffect(() => {
     fetchStories().then(setStories);

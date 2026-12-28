@@ -76,12 +76,11 @@ export function HomePage() {
 
       gsapCtx = gsap.context(() => {
         gsap.from('.home-reveal', {
-          y: 16,
-          opacity: 0,
-          duration: 0.45,
-          stagger: 0.05,
+          y: 10,
+          duration: 0.25,
+          stagger: 0.03,
           ease: 'power2.out',
-          clearProps: 'transform,opacity',
+          clearProps: 'transform',
         });
       }, rootRef);
     });
@@ -159,7 +158,7 @@ export function HomePage() {
           </p>
 
           <div className="flex flex-col gap-3 pt-1 sm:flex-row">
-            <Link to="/farmer/book" className="btn-primary">
+            <Link to="/services" className="btn-primary">
               <CalendarCheck className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
               {t.hero.ctaBook}
             </Link>
@@ -390,7 +389,7 @@ export function HomePage() {
           </div>
 
           <Link
-            to={estService ? `/farmer/book?service=${encodeURIComponent(estService.id)}` : '/farmer/book'}
+            to={estService ? `/book/${encodeURIComponent(estService.slug)}` : '/services'}
             className="btn-primary mt-5 w-full"
           >
             <CalendarCheck className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />

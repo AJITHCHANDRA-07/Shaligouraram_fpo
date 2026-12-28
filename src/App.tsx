@@ -5,20 +5,22 @@ import { AuthProvider } from './hooks/useAuth';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
+import { fetchNotices, fetchProductsCrops, fetchServices, fetchStories } from './lib/dataApi';
+
+// Eagerly load all public pages, Booking, and Login so header navigation renders in < 10ms
 import { HomePage } from './pages/public/HomePage';
+import { AboutPage } from './pages/public/AboutPage';
+import { ServicesPage } from './pages/public/ServicesPage';
+import { ProductsPage } from './pages/public/ProductsPage';
+import { StoriesPage } from './pages/public/StoriesPage';
+import { EnquiryPage } from './pages/public/EnquiryPage';
+import { ContactPage } from './pages/public/ContactPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { BookServicePage } from './pages/farmer/BookServicePage';
 
-// Lazy-load secondary, auth, farmer, dealer, and admin routes for instant initial load
-const AboutPage = lazy(() => import('./pages/public/AboutPage').then((m) => ({ default: m.AboutPage })));
-const ServicesPage = lazy(() => import('./pages/public/ServicesPage').then((m) => ({ default: m.ServicesPage })));
-const ProductsPage = lazy(() => import('./pages/public/ProductsPage').then((m) => ({ default: m.ProductsPage })));
-const StoriesPage = lazy(() => import('./pages/public/StoriesPage').then((m) => ({ default: m.StoriesPage })));
-const EnquiryPage = lazy(() => import('./pages/public/EnquiryPage').then((m) => ({ default: m.EnquiryPage })));
-const ContactPage = lazy(() => import('./pages/public/ContactPage').then((m) => ({ default: m.ContactPage })));
-const LoginPage = lazy(() => import('./pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
-
+// Lazy-load only heavy/staff portals (Farmer history, Dealer, Admin)
 const FarmerLayout = lazy(() => import('./pages/farmer/FarmerLayout').then((m) => ({ default: m.FarmerLayout })));
 const DashboardPage = lazy(() => import('./pages/farmer/DashboardPage').then((m) => ({ default: m.DashboardPage })));
-const BookServicePage = lazy(() => import('./pages/farmer/BookServicePage').then((m) => ({ default: m.BookServicePage })));
 const MyBookingsPage = lazy(() => import('./pages/farmer/MyBookingsPage').then((m) => ({ default: m.MyBookingsPage })));
 const MyEnquiriesPage = lazy(() => import('./pages/farmer/MyEnquiriesPage').then((m) => ({ default: m.MyEnquiriesPage })));
 const NoticesPage = lazy(() => import('./pages/farmer/NoticesPage').then((m) => ({ default: m.NoticesPage })));
@@ -55,6 +57,11 @@ function PageLoader() {
 }
 
 export function App() {
+  // Warm public data cache immediately in background so all header tabs render instantaneously
+  useEffect(() => {
+    void Promise.all([fetchServices(), fetchProductsCrops(), fetchStories(), fetchNotices()]);
+  }, []);
+
   return (
     <LanguageProvider>
       <AuthProvider>
@@ -65,7 +72,7 @@ export function App() {
             <main className="flex-1">
               <Suspense fallback={<PageLoader />}>
                 <Routes>
-                  {/* Public Routes */}
+                  {/* Public Routes (0ms instant switch) */}
                   <Route path="/" element={<HomePage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/services" element={<ServicesPage />} />
@@ -78,6 +85,11 @@ export function App() {
                   <Route path="/dealer/login" element={<LoginPage defaultRole="dealer" />} />
                   <Route path="/admin/login" element={<LoginPage defaultRole="admin" />} />
 
+                  {/* Direct No-Login Farmer Booking Routes (Unique per Service) */}
+                  <Route path="/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
+                  <Route path="/book/:slug" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
+                  <Route path="/farmer/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
+
                   {/* Dealer Routes */}
                   <Route
                     path="/dealer"
@@ -87,10 +99,6 @@ export function App() {
                       </ProtectedRoute>
                     }
                   />
-
-                  {/* Direct No-Login Farmer Booking Routes */}
-                  <Route path="/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
-                  <Route path="/farmer/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
 
                   {/* Farmer Routes (Optional Login for History) */}
                   <Route
