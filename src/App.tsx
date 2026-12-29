@@ -6,6 +6,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { PwaInstallBanner } from './components/ui/PwaInstallBanner';
+import { RouteSeo } from './components/seo/RouteSeo';
 import { fetchHomeSlides, fetchNotices, fetchProductsCrops, fetchServices, fetchStories } from './lib/dataApi';
 
 // Eagerly load all public pages, Booking, and Login so header navigation renders in < 10ms
@@ -154,6 +155,7 @@ export function App() {
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <GlobalSmoothScroll />
           <ScrollToTop />
+          <RouteSeo />
           <AppShell />
         </BrowserRouter>
       </AuthProvider>

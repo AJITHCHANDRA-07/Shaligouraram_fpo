@@ -31,15 +31,19 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Never intercept Supabase API / Auth / Storage or third-party dynamic calls
-  if (url.hostname.includes('supabase.co') || url.origin !== self.location.origin) {
+  // Never intercept Supabase API / Auth / Storage, sw.js itself, or third-party calls
+  if (
+    url.hostname.includes('supabase.co') ||
+    url.origin !== self.location.origin ||
+    url.pathname === '/sw.js'
+  ) {
     return;
   }
 
-  // SPA navigation: network-first with cached index.html fallback
+  // SPA navigation: network-first (bypass HTTP cache) with cached index.html offline fallback
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request, { cache: 'no-store' }))
         .then((response) => {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));

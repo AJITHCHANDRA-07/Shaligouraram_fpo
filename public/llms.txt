@@ -1,0 +1,16 @@
+# Shaligouraram FPO (శాలిగౌరారం రైతు ఉత్పత్తిదారుల సంస్థ)
+
+> NABARD-supported Farmer Producer Organisation serving farmer members across Shaligouraram Mandal, Nalgonda District, Telangana - 508210, India.
+
+## Core Farmer Services
+- [Services & Rates](/services): Tractor & rotavator machinery hire, agri-drone spraying service, soil testing, and free crop advisory.
+- [Book a Service](/book): Direct online slot booking for Shaligouraram Mandal villages without login barriers.
+- [Products & Crops](/products): Certified paddy, cotton, and pulse seeds, fertilisers, and produce market linkage.
+- [Farmer Stories](/stories): Real farmer experiences and yield improvements across Shaligouraram.
+- [About Shaligouraram FPO](/about): History since 2018, NABARD collaboration, and member benefits.
+- [Farmer Enquiry](/enquiry): Submit questions on machinery, inputs, or crop support.
+- [Contact](/contact): Shaligouraram Mandal, Nalgonda District, Telangana - 508210 | Phone: +91 89856 85318, +91 62812 49400.
+
+## Languages
+- Telugu (`te-IN`, default)
+- English (`en-IN`)

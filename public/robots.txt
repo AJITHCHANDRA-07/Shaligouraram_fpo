@@ -1,5 +1,33 @@
 User-agent: *
 Allow: /
-Disallow: /farmer/
+Disallow: /admin
 Disallow: /admin/
+Disallow: /dealer
+Disallow: /dealer/
+Disallow: /login
+Disallow: /farmer/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /dealer
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /dealer
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /dealer
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /dealer
+
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: /sitemap.xml
