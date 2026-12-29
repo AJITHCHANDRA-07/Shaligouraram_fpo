@@ -32,23 +32,69 @@ export function HomePage() {
   const [estQty, setEstQty] = useState(2);
   const [seasonTab, setSeasonTab] = useState<'kharif' | 'rabi'>('kharif');
   const [galleryIdx, setGalleryIdx] = useState(0);
-  const [marqueePaused, setMarqueePaused] = useState(false);
-  const marqueeTrackRef = useRef<HTMLDivElement>(null);
+  const marqueeScrollRef = useRef<HTMLDivElement>(null);
+  const isInteractingRef = useRef(false);
+  const resumeTimerRef = useRef<number | null>(null);
+  const virtualScrollRef = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const pauseMarquee = () => {
-    if (marqueeTrackRef.current) {
-      marqueeTrackRef.current.style.animationPlayState = 'paused';
+    if (resumeTimerRef.current !== null) {
+      window.clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
     }
-    setMarqueePaused(true);
+    isInteractingRef.current = true;
   };
 
-  const resumeMarquee = () => {
-    if (marqueeTrackRef.current) {
-      marqueeTrackRef.current.style.animationPlayState = 'running';
+  const resumeMarquee = (delayMs = 250) => {
+    if (resumeTimerRef.current !== null) {
+      window.clearTimeout(resumeTimerRef.current);
     }
-    setMarqueePaused(false);
+    resumeTimerRef.current = window.setTimeout(() => {
+      if (marqueeScrollRef.current) {
+        virtualScrollRef.current = marqueeScrollRef.current.scrollLeft;
+      }
+      isInteractingRef.current = false;
+      resumeTimerRef.current = null;
+    }, delayMs);
   };
+
+  useEffect(() => {
+    if (slides.length < 2) return;
+    const container = marqueeScrollRef.current;
+    if (!container) return;
+
+    virtualScrollRef.current = container.scrollLeft;
+    let rafId = 0;
+    let lastTime = performance.now();
+    const speedPxPerSec = 34;
+
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - lastTime);
+      lastTime = now;
+
+      const el = marqueeScrollRef.current;
+      if (el && !isInteractingRef.current) {
+        const halfWidth = el.scrollWidth / 2;
+        if (halfWidth > 0) {
+          virtualScrollRef.current += (speedPxPerSec * dt) / 1000;
+          if (virtualScrollRef.current >= halfWidth) {
+            virtualScrollRef.current -= halfWidth;
+          }
+          el.scrollLeft = virtualScrollRef.current;
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (resumeTimerRef.current !== null) {
+        window.clearTimeout(resumeTimerRef.current);
+      }
+    };
+  }, [slides.length]);
 
   useEffect(() => {
     Promise.all([fetchServices(), fetchNotices(), fetchHomeSlides()]).then(
@@ -498,36 +544,36 @@ export function HomePage() {
         </div>
 
         <div
-          className="relative touch-pan-y select-none overflow-hidden rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-sm md:p-5"
+          ref={marqueeScrollRef}
+          className="no-scrollbar relative select-none overflow-x-auto rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-sm md:p-5"
+          style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y' }}
           onTouchStart={pauseMarquee}
           onTouchEnd={(e) => {
-            if (e.touches.length === 0) resumeMarquee();
+            if (e.touches.length === 0) resumeMarquee(350);
           }}
           onTouchCancel={(e) => {
-            if (e.touches.length === 0) resumeMarquee();
+            if (e.touches.length === 0) resumeMarquee(350);
           }}
           onMouseEnter={pauseMarquee}
-          onMouseLeave={resumeMarquee}
+          onMouseLeave={() => resumeMarquee(150)}
           onMouseDown={pauseMarquee}
-          onMouseUp={resumeMarquee}
+          onMouseUp={() => resumeMarquee(200)}
+          onScroll={() => {
+            const el = marqueeScrollRef.current;
+            if (!el || slides.length < 2) return;
+            const halfWidth = el.scrollWidth / 2;
+            if (halfWidth > 0 && isInteractingRef.current) {
+              if (el.scrollLeft >= halfWidth) {
+                el.scrollLeft -= halfWidth;
+              } else if (el.scrollLeft <= 1) {
+                el.scrollLeft += halfWidth;
+              }
+              virtualScrollRef.current = el.scrollLeft;
+            }
+          }}
           onContextMenu={(e) => e.preventDefault()}
         >
-          <div
-            ref={marqueeTrackRef}
-            className={
-              slides.length >= 2
-                ? 'animate-train-marquee gap-3.5 md:gap-5'
-                : 'flex gap-3.5 overflow-x-auto md:gap-5'
-            }
-            style={
-              slides.length >= 2
-                ? {
-                    animationPlayState: marqueePaused ? 'paused' : 'running',
-                    animationDuration: `${Math.max(40, slides.length * 6)}s`,
-                  }
-                : undefined
-            }
-          >
+          <div className="flex w-max gap-3.5 md:gap-5">
             {(slides.length >= 2 ? [...slides, ...slides] : slides).map((slide, idx) => (
               <div
                 key={`${slide.id}-${idx}`}

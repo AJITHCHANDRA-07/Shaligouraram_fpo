@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Sprout } from 'lucide-react';
+import { MapPin, Phone } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 
 export function Footer() {
@@ -10,9 +10,11 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-7 sm:grid-cols-2 sm:gap-8 sm:px-6 md:py-10 lg:grid-cols-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-fpo-harvest text-stone-950">
-              <Sprout className="h-6 w-6" aria-hidden="true" />
-            </span>
+            <img
+              src="/icons/icon-192.png"
+              alt="Shaligouraram FPO Logo"
+              className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm"
+            />
             <span className="text-lg font-extrabold">{t.fpoName}</span>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-emerald-100">

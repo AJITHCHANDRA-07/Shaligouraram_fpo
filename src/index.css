@@ -75,6 +75,14 @@
   will-change: transform;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Night Mode (html.dark) across all surfaces, cards, inputs, and headers */
 html.dark body {
   background: linear-gradient(155deg, #0d1611 0%, #121714 55%, #191612 100%);

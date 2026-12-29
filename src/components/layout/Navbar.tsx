@@ -10,7 +10,6 @@ import {
   MessageSquare,
   Moon,
   ShieldCheck,
-  Sprout,
   Sun,
   Tractor,
   Truck,
@@ -76,9 +75,11 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b border-[#B7D7BF] bg-[#E3F2E6]/95 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
         <Link to="/" className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-2.5" onClick={() => setOpen(false)}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fpo-green to-fpo-green-dark text-white shadow-sm sm:h-11 sm:w-11 sm:rounded-2xl">
-            <Sprout className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
-          </span>
+          <img
+            src="/icons/icon-192.png"
+            alt="Shaligouraram FPO Logo"
+            className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm sm:h-11 sm:w-11 sm:rounded-2xl"
+          />
           <div className="min-w-0">
             <span className="block truncate text-sm font-extrabold leading-tight text-fpo-green-dark sm:text-lg">
               {t.fpoName}

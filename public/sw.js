@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shaligouraram-fpo-v1';
+const CACHE_NAME = 'shaligouraram-fpo-v3';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
