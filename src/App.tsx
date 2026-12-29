@@ -5,6 +5,7 @@ import { AuthProvider } from './hooks/useAuth';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
+import { PwaInstallBanner } from './components/ui/PwaInstallBanner';
 import { fetchHomeSlides, fetchNotices, fetchProductsCrops, fetchServices, fetchStories } from './lib/dataApi';
 
 // Eagerly load all public pages, Booking, and Login so header navigation renders in < 10ms
@@ -84,6 +85,7 @@ function AppShell() {
 
   return (
     <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip">
+      <PwaInstallBanner />
       {!isPortalRoute && <Navbar />}
       <main className={`w-full min-w-0 flex-1 ${!isPortalRoute ? 'pb-16 md:pb-0' : ''}`}>
         <Suspense fallback={<PageLoader />}>
