@@ -1,24 +1,8 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import fs from 'node:fs';
-import path from 'node:path';
-
-function pwaAutoVersionPlugin(): Plugin {
-  return {
-    name: 'pwa-auto-version',
-    closeBundle() {
-      const distSw = path.resolve(process.cwd(), 'dist/sw.js');
-      if (fs.existsSync(distSw)) {
-        const version = `shaligouraram-fpo-${Date.now()}`;
-        const raw = fs.readFileSync(distSw, 'utf8');
-        fs.writeFileSync(distSw, raw.replace(/shaligouraram-fpo-[^']+/, version), 'utf8');
-      }
-    },
-  };
-}
 
 export default defineConfig({
-  plugins: [react(), pwaAutoVersionPlugin()],
+  plugins: [react()],
   optimizeDeps: {
     include: ['react', 'react-dom', 'react-router-dom', 'lucide-react', '@supabase/supabase-js', 'zod'],
   },
