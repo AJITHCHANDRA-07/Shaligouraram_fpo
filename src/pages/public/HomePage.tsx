@@ -563,8 +563,8 @@ export function HomePage() {
               <ShieldCheck className="h-[18px] w-[18px] text-fpo-green" strokeWidth={1.75} aria-hidden="true" />
               {lang === 'te' ? 'తాజా FPO ప్రకటనలు' : 'Latest FPO notices'}
             </h2>
-            <Link to="/farmer/notices" className="text-sm font-medium text-fpo-green-dark underline">
-              {lang === 'te' ? 'అన్నీ చూడండి' : 'View all notices'}
+            <Link to="/book" className="text-sm font-medium text-fpo-green-dark underline">
+              {lang === 'te' ? 'సేవ బుక్ చేయండి' : 'Book a service'}
             </Link>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">

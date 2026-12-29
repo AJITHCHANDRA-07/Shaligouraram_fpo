@@ -22,14 +22,7 @@ import { AdminBookingsPage } from './pages/admin/AdminBookingsPage';
 import { AdminSlidesPage } from './pages/admin/AdminSlidesPage';
 import { AdminDealersPage } from './pages/admin/AdminDealersPage';
 
-// Lazy-load only heavy/staff portals (Farmer history, Dealer, Admin)
-const FarmerLayout = lazy(() => import('./pages/farmer/FarmerLayout').then((m) => ({ default: m.FarmerLayout })));
-const DashboardPage = lazy(() => import('./pages/farmer/DashboardPage').then((m) => ({ default: m.DashboardPage })));
-const MyBookingsPage = lazy(() => import('./pages/farmer/MyBookingsPage').then((m) => ({ default: m.MyBookingsPage })));
-const MyEnquiriesPage = lazy(() => import('./pages/farmer/MyEnquiriesPage').then((m) => ({ default: m.MyEnquiriesPage })));
-const NoticesPage = lazy(() => import('./pages/farmer/NoticesPage').then((m) => ({ default: m.NoticesPage })));
-const ProfilePage = lazy(() => import('./pages/farmer/ProfilePage').then((m) => ({ default: m.ProfilePage })));
-
+// Lazy-load heavy/staff portals (Dealer)
 const DealerDashboardPage = lazy(() =>
   import('./pages/dealer/DealerDashboardPage').then((m) => ({ default: m.DealerDashboardPage }))
 );
@@ -85,12 +78,14 @@ function PageLoader() {
 
 function AppShell() {
   const { pathname } = useLocation();
-  const isAdminRoute = pathname.startsWith('/admin') && pathname !== '/admin/login';
+  const isPortalRoute =
+    (pathname.startsWith('/admin') && pathname !== '/admin/login') ||
+    (pathname.startsWith('/dealer') && pathname !== '/dealer/login');
 
   return (
     <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip">
-      {!isAdminRoute && <Navbar />}
-      <main className={`w-full min-w-0 flex-1 ${!isAdminRoute ? 'pb-16 md:pb-0' : ''}`}>
+      {!isPortalRoute && <Navbar />}
+      <main className={`w-full min-w-0 flex-1 ${!isPortalRoute ? 'pb-16 md:pb-0' : ''}`}>
         <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Public Routes (0ms instant switch) */}
@@ -110,6 +105,7 @@ function AppShell() {
             <Route path="/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
             <Route path="/book/:slug" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
             <Route path="/farmer/book" element={<div className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><BookServicePage /></div>} />
+            <Route path="/farmer/*" element={<Navigate to="/book" replace />} />
 
             {/* Dealer Routes */}
             <Route
@@ -120,23 +116,6 @@ function AppShell() {
                 </ProtectedRoute>
               }
             />
-
-            {/* Farmer Routes (Optional Login for History) */}
-            <Route
-              path="/farmer"
-              element={
-                <ProtectedRoute>
-                  <FarmerLayout />
-                </ProtectedRoute>
-              }
-            >
-              <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<DashboardPage />} />
-              <Route path="bookings" element={<MyBookingsPage />} />
-              <Route path="enquiries" element={<MyEnquiriesPage />} />
-              <Route path="notices" element={<NoticesPage />} />
-              <Route path="profile" element={<ProfilePage />} />
-            </Route>
 
             {/* Dedicated Staff Admin Dashboard (Service Tracking + Image Upload only) */}
             <Route
@@ -156,7 +135,7 @@ function AppShell() {
           </Routes>
         </Suspense>
       </main>
-      {!isAdminRoute && <Footer />}
+      {!isPortalRoute && <Footer />}
     </div>
   );
 }

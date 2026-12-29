@@ -37,19 +37,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
   const [loading, setLoading] = useState<boolean>(true);
 
-  const loadProfileAndDealer = async (userId: string) => {
-    const [profRes, dealerRes] = await Promise.all([
+  const loadProfileAndDealer = async (userId: string, userPhone?: string | null) => {
+    const [profRes, dealerRpcRes] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
-      supabase.from('dealers').select('*').eq('owner_id', userId).maybeSingle(),
+      supabase.rpc('dealer_resolve_for_user', {
+        p_user_id: userId,
+        p_phone: userPhone ?? '',
+      }),
     ]);
 
+    let resolvedDealer: Dealer | null = null;
+    if (!dealerRpcRes.error) {
+      const raw = dealerRpcRes.data as Dealer | null;
+      resolvedDealer = raw && raw.id ? raw : null;
+    } else {
+      const fallbackRes = await supabase
+        .from('dealers')
+        .select('*')
+        .eq('owner_id', userId)
+        .maybeSingle();
+      resolvedDealer =
+        !fallbackRes.error && fallbackRes.data ? (fallbackRes.data as Dealer) : null;
+    }
+
     setProfile(!profRes.error && profRes.data ? (profRes.data as Profile) : null);
-    setDealer(!dealerRes.error && dealerRes.data ? (dealerRes.data as Dealer) : null);
+    setDealer(resolvedDealer);
   };
 
   const refreshProfile = async () => {
     if (session?.user?.id && isSupabaseConfigured) {
-      await loadProfileAndDealer(session.user.id);
+      await loadProfileAndDealer(session.user.id, session.user.phone);
     }
   };
 
@@ -64,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!active) return;
       setSession(data.session);
       if (data.session?.user?.id) {
-        await loadProfileAndDealer(data.session.user.id);
+        await loadProfileAndDealer(data.session.user.id, data.session.user.phone);
       }
       if (active) setLoading(false);
     });
@@ -73,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!active) return;
       setSession(nextSession);
       if (nextSession?.user?.id) {
-        await loadProfileAndDealer(nextSession.user.id);
+        await loadProfileAndDealer(nextSession.user.id, nextSession.user.phone);
       } else {
         setProfile(null);
         setDealer(null);
@@ -145,8 +162,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ? {
           id: 'dddddddd-dddd-dddd-dddd-ddddddddddd1',
           owner_id: 'demo-dealer',
-          business_name_en: 'Shaligouraram Tractor & Drone Dealer',
-          business_name_te: 'శాలిగౌరారం ట్రాక్టర్ & డ్రోన్ డీలర్',
+          business_name_en: 'Shaligouraram Dealers',
+          business_name_te: 'శాలిగౌరారం డీలర్లు',
           service_category: 'machinery',
           phone: '+919876543210',
           village: 'Shaligouraram',

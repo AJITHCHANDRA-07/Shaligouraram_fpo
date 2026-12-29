@@ -75,7 +75,22 @@ export function AdminDealersPage() {
         p_admin_phone: effectiveAdminPhone,
         p_dealer_id: d.id,
       });
-      if (err) throw new Error(err.message);
+      if (err) {
+        if (err.message.includes('schema cache') || err.message.includes('admin_approve_dealer')) {
+          const { error: directErr } = await supabase
+            .from('dealers')
+            .update({ is_active: true })
+            .eq('id', d.id);
+          if (directErr) {
+            throw new Error(
+              'Please run supabase/migration_v4_dealer_approvals.sql in Supabase SQL Editor first.'
+            );
+          }
+          await supabase.from('profiles').update({ role: 'dealer' }).eq('id', d.owner_id);
+        } else {
+          throw new Error(err.message);
+        }
+      }
       setStatusMsg(
         lang === 'te'
           ? `${d.business_name_en} ఆమోదించబడింది. డీలర్ ఇప్పుడు డాష్‌బోర్డ్‌లోకి లాగిన్ చేయవచ్చు.`
@@ -98,7 +113,18 @@ export function AdminDealersPage() {
         p_admin_phone: effectiveAdminPhone,
         p_dealer_id: d.id,
       });
-      if (err) throw new Error(err.message);
+      if (err) {
+        if (err.message.includes('schema cache') || err.message.includes('admin_reject_dealer')) {
+          const { error: directErr } = await supabase.from('dealers').delete().eq('id', d.id);
+          if (directErr) {
+            throw new Error(
+              'Please run supabase/migration_v4_dealer_approvals.sql in Supabase SQL Editor first.'
+            );
+          }
+        } else {
+          throw new Error(err.message);
+        }
+      }
       setStatusMsg(
         lang === 'te'
           ? `${d.business_name_en} అభ్యర్థన తిరస్కరించబడింది.`
@@ -122,7 +148,21 @@ export function AdminDealersPage() {
         p_dealer_id: d.id,
         p_is_active: !d.is_active,
       });
-      if (err) throw new Error(err.message);
+      if (err) {
+        if (err.message.includes('schema cache') || err.message.includes('admin_toggle_dealer_active')) {
+          const { error: directErr } = await supabase
+            .from('dealers')
+            .update({ is_active: !d.is_active })
+            .eq('id', d.id);
+          if (directErr) {
+            throw new Error(
+              'Please run supabase/migration_v4_dealer_approvals.sql in Supabase SQL Editor first.'
+            );
+          }
+        } else {
+          throw new Error(err.message);
+        }
+      }
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update dealer');

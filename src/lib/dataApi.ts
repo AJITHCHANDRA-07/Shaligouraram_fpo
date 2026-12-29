@@ -112,6 +112,15 @@ export function setInstantAdminDealers<T>(rows: T[]) {
   writeLocal('sg_cache_admin_dealers', rows);
 }
 
+export function clearServicesCache() {
+  cachedServices = null;
+  try {
+    localStorage.removeItem('sg_cache_services');
+  } catch {
+    // Ignore
+  }
+}
+
 export function clearSlidesCache() {
   cachedSlides = null;
   try {

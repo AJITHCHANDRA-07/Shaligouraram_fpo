@@ -50,8 +50,22 @@ export function Navbar() {
     { to: '/book', label: lang === 'te' ? 'బుక్' : 'Book', icon: CalendarCheck, end: false },
     { to: '/enquiry', label: lang === 'te' ? 'విచారణ' : 'Enquiry', icon: MessageSquare, end: false },
     {
-      to: user ? (isAdmin ? '/admin' : isDealer ? '/dealer' : '/farmer/dashboard') : '/login',
-      label: user ? (lang === 'te' ? 'ఖాతా' : 'Account') : lang === 'te' ? 'లాగిన్' : 'Login',
+      to: user ? (isAdmin ? '/admin' : isDealer ? '/dealer' : '/book') : '/login',
+      label: user
+        ? isAdmin
+          ? lang === 'te'
+            ? 'అడ్మిన్'
+            : 'Admin'
+          : isDealer
+          ? lang === 'te'
+            ? 'డీలర్'
+            : 'Dealer'
+          : lang === 'te'
+          ? 'బుక్'
+          : 'Book'
+        : lang === 'te'
+        ? 'లాగిన్'
+        : 'Login',
       icon: user ? User : LogIn,
       end: false,
     },
@@ -123,13 +137,6 @@ export function Navbar() {
           <div className="hidden items-center gap-2 sm:flex">
             {user ? (
               <>
-                <Link
-                  to="/farmer/dashboard"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-fpo-green px-4 py-2 text-sm font-bold text-white hover:bg-fpo-green-dark"
-                >
-                  <User className="h-4 w-4" aria-hidden="true" />
-                  {t.nav.dashboard}
-                </Link>
                 {isDealer && (
                   <Link
                     to="/dealer"
@@ -204,10 +211,6 @@ export function Navbar() {
           <div className="mt-4 grid gap-2 border-t border-stone-200 pt-4">
             {user ? (
               <>
-                <Link to="/farmer/dashboard" onClick={() => setOpen(false)} className="btn-primary w-full">
-                  <User className="h-5 w-5" aria-hidden="true" />
-                  {t.nav.dashboard}
-                </Link>
                 {isDealer && (
                   <Link to="/dealer" onClick={() => setOpen(false)} className="btn-secondary w-full">
                     <Truck className="h-5 w-5" aria-hidden="true" />

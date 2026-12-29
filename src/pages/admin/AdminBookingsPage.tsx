@@ -6,6 +6,7 @@ import { useLanguage } from '../../lib/i18n';
 import { useAuth } from '../../hooks/useAuth';
 import { CATEGORY_IMAGES } from '../../components/ui/ServiceCard';
 import {
+  clearServicesCache,
   fetchServices,
   getInstantAdminBookings,
   getInstantServices,
@@ -62,6 +63,10 @@ export function AdminBookingsPage() {
     const channel = supabase
       .channel('admin-live-stats')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'services' }, () => {
+        clearServicesCache();
+        void load();
+      })
       .subscribe();
     return () => {
       supabase.removeChannel(channel);

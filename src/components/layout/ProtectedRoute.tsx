@@ -26,7 +26,7 @@ export function ProtectedRoute({
   }
 
   if (requireAdmin && !isAdmin) {
-    return <Navigate to="/farmer/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return <>{children}</>;

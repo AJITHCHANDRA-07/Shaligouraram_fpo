@@ -38,11 +38,11 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
       return;
     }
     if (isAdmin || roleTab === 'admin') {
-      navigate(isAdmin ? '/admin' : '/farmer/dashboard');
+      navigate(isAdmin ? '/admin' : '/book');
     } else if (isDealer || dealer || roleTab === 'dealer') {
       navigate('/dealer');
     } else {
-      navigate('/farmer/dashboard');
+      navigate('/book');
     }
   }, [user, isAdmin, isDealer, dealer, roleTab, navigate, location.state]);
 
@@ -135,6 +135,12 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
           lang === 'te'
             ? 'Supabase Dashboard → Authentication → Providers → Phone లో Phone ప్రొవైడర్‌ను ON చేసి Test Phone Numbers జతచేయండి.'
             : 'Phone Auth is disabled in Supabase. Go to Supabase Dashboard → Authentication → Providers → Phone, turn it ON, and add Test Phone Numbers.'
+        );
+      } else if (msg.toLowerCase().includes('failed to fetch')) {
+        setError(
+          lang === 'te'
+            ? 'సర్వర్‌కు కనెక్ట్ కాలేకపోయింది. దయచేసి ఇంటర్నెట్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.'
+            : 'Network connection error while reaching Supabase. Please check your internet and try again.'
         );
       } else {
         setError(msg);
@@ -350,7 +356,7 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
                 type="button"
                 onClick={() => {
                   setDemoRole('farmer');
-                  navigate('/farmer/dashboard');
+                  navigate('/book');
                 }}
                 className="min-h-10 rounded-xl border border-stone-300 bg-fpo-cream px-2 text-xs font-bold text-stone-800 hover:bg-fpo-green-light"
               >

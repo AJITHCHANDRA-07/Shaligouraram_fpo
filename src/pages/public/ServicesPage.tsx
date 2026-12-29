@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, MessageSquarePlus } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
-import { fetchServices } from '../../lib/dataApi';
+import { clearServicesCache, fetchServices } from '../../lib/dataApi';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { PLACEHOLDER_SERVICES } from '../../data/placeholders';
 import { ServiceCard } from '../../components/ui/ServiceCard';
 import type { Service, ServiceCategory } from '../../types/database';
@@ -17,6 +18,17 @@ export function ServicesPage() {
 
   useEffect(() => {
     fetchServices().then(setServices);
+    if (!isSupabaseConfigured) return;
+    const ch = supabase
+      .channel('public-live-services')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'services' }, () => {
+        clearServicesCache();
+        void fetchServices().then(setServices);
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(ch);
+    };
   }, []);
 
   const filtered = services.filter((s) => {
