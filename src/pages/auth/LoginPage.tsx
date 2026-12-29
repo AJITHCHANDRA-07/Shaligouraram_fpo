@@ -110,19 +110,16 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
               : adminErr.message
           );
         }
-        if (adminCheck?.authorized) {
-          await supabase.auth.signOut();
-          setVerifiedAdminPhone(normalized);
-          navigate('/admin');
-          return;
+        if (!adminCheck?.authorized) {
+          throw new Error(
+            lang === 'te'
+              ? 'ఈ నంబర్‌కు అడ్మిన్ అనుమతి లేదు.'
+              : 'This mobile number is not authorised for Admin access.'
+          );
         }
-        throw new Error(
-          lang === 'te'
-            ? 'ఈ నంబర్‌కు అడ్మిన్ అనుమతి లేదు.'
-            : 'This mobile number is not authorised for Admin access.'
-        );
       }
 
+      // Mandatory live SMS OTP for all 3 roles (Farmer, Dealer, Admin)
       const { error: otpError } = await supabase.auth.signInWithOtp({ phone: normalized });
       if (otpError) throw otpError;
       setStep('otp');
@@ -166,6 +163,11 @@ export function LoginPage({ defaultRole }: { defaultRole?: LoginTab }) {
         type: 'sms',
       });
       if (verifyError) throw verifyError;
+
+      if (roleTab === 'admin') {
+        setVerifiedAdminPhone(normalized);
+        navigate('/admin');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid or expired OTP');
     } finally {
